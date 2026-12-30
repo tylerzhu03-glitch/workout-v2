@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="自然健身V2.1" />
+  <meta name="theme-color" content="#09090b" />
+  <title>自然健身 V2.1｜独立训练记录与复盘</title>
+  <!-- PWA Manifest & Local Icons (Zero External Assets) -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #141418;
+      --card-elevated: #1c1c22;
+      --border: #27272e;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: var(--safe-top);
+    }
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.2px;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .status-pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--emerald);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px calc(92px + var(--safe-bottom));
+    }
+
+    .tab-section {
+      display: none;
+    }
+    .tab-section.active {
+      display: block;
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-highlight-emerald {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+    .card-highlight-amber {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+    }
+    .section-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0 0 12px 0;
+    }
+
+    /* Mode Switcher */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 10px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .mode-btn .m-title {
+      font-size: 12px;
+      font-weight: 700;
+      display: block;
+    }
+    .mode-btn .m-sub {
+      font-size: 10px;
+      opacity: 0.8;
+      display: block;
+      margin-top: 1px;
+    }
+    .mode-btn.active-reg {
+      background: var(--emerald);
+      color: #052e16;
+    }
+    .mode-btn.active-holiday {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    /* Day Pills */
+    .day-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .day-pills::-webkit-scrollbar { display: none; }
+    .day-pill {
+      flex: 1;
+      min-width: 96px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      padding: 9px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .day-pill.active-reg {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .day-pill.active-holiday {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+      color: #93c5fd;
+    }
+
+    /* Progress Bar Strip */
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sets-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 54px;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 12px;
+      background: var(--emerald-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald);
+      font-weight: 800;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .badge-core { background: var(--amber); color: #18181b; }
+    .badge-p1 { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-p2 { background: var(--card-elevated); color: var(--text-muted); border: 1px solid var(--border); }
+    .badge-p3 { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+    .badge-dp { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.45); }
+
+    /* Exercise Card */
+    .ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ex-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ex-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .ex-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .ex-last {
+      font-size: 11px;
+      color: #60a5fa;
+      margin-top: 4px;
+    }
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: var(--card-elevated);
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-mini.active {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Set Rows */
+    .sets-header {
+      display: grid;
+      grid-template-columns: 32px 1fr 56px 52px 44px;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-dim);
+      text-align: center;
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+    .set-row {
+      display: grid;
+      grid-template-columns: 32px 1fr 56px 52px 44px;
+      gap: 6px;
+      align-items: center;
+      background: #0d0d11;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 4px;
+      margin-bottom: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .set-row.done {
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .set-num {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .set-row.done .set-num {
+      color: var(--emerald);
+    }
+
+    /* Weight stepper */
+    .weight-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .step-btn {
+      width: 28px;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: var(--card-elevated);
+      color: var(--text-muted);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-btn:active { background: #2e2e38; }
+
+    .cell-input {
+      width: 100%;
+      height: 36px;
+      background: var(--card-elevated);
+      border: 1px solid #32323d;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 0 2px;
+      min-width: 0;
+    }
+    .cell-input:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+    .cell-select {
+      width: 100%;
+      height: 36px;
+      background: var(--card-elevated);
+      border: 1px solid #32323d;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      padding: 0 2px;
+    }
+    .done-btn {
+      width: 42px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-elevated);
+      color: var(--text-dim);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .done-btn.checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052e16;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+    }
+
+    .ex-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #22222a;
+    }
+
+    /* Form Controls */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .field-input {
+      width: 100%;
+      background: #0d0d11;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+
+    /* Primary Buttons */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-emerald { background: var(--emerald); color: #052e16; }
+    .btn-amber { background: var(--amber); color: #18181b; }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-secondary {
+      background: var(--card-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    /* Volume Pool */
+    .muscle-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 540px) {
+      .muscle-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .muscle-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .muscle-card.p1 {
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: #0d0d11;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 7px 0 5px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Segment Toggle */
+    .seg-toggle {
+      display: inline-flex;
+      background: #0d0d11;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--card-elevated);
+      color: var(--text);
+    }
+
+    /* SVG Chart */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #0d0d11;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .legend-chip.off { opacity: 0.38; }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Situation Selector */
+    .sit-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sit-btn {
+      border: 1px solid var(--border);
+      background: #0d0d11;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .sit-btn.active {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Floating Rest Timer */
+    .floating-timer {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(74px + var(--safe-bottom));
+      max-width: 440px;
+      margin: 0 auto;
+      z-index: 40;
+      background: rgba(20, 20, 24, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(59, 130, 246, 0.6);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .floating-timer.show { display: flex; }
+    .timer-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      color: #60a5fa;
+      min-width: 64px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: rgba(9, 9, 11, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+    }
+    .nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 60px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .nav-btn.active {
+      color: var(--emerald);
+    }
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      display: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { display: block; }
+    .toast.success { background: #064e3b; border: 1px solid var(--emerald); color: #a7f3d0; }
+    .toast.warn { background: #451a03; border: 1px solid var(--amber); color: #fde68a; }
+    .toast.error { background: #4c0519; border: 1px solid var(--rose); color: #fecdd3; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 340px;
+      width: 100%;
+      padding: 18px;
+    }
+
+    /* Details Accordion */
+    details summary {
+      cursor: pointer;
+      list-style: none;
+      color: #60a5fa;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    .history-detail-list {
+      margin-top: 8px;
+      padding-left: 10px;
+      border-left: 2px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .history-detail-item {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <div class="brand-title">
+          <span class="brand-dot"></span>
+          <span>自然健身 V2.1</span>
+          <span id="header-mode-tag" class="badge badge-dp">常规 46组</span>
+        </div>
+        <div class="brand-sub">离线独立版 · 本地实时防丢失</div>
+      </div>
+      <div class="status-pill" id="storage-pill">本地已就绪</div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+
+    <!-- ==================== TAB 1: 今日打卡 ==================== -->
+    <section id="tab-workout" class="tab-section active">
+      <!-- 3 Training Modes Switcher -->
+      <div class="mode-switcher">
+        <button class="mode-btn" id="mode-btn-REG" onclick="switchMode('REG')">
+          <span class="m-title">常规双休</span>
+          <span class="m-sub">46组 · 2练</span>
+        </button>
+        <button class="mode-btn" id="mode-btn-H1" onclick="switchMode('H1')">
+          <span class="m-title">3天小长假 H1</span>
+          <span class="m-sub">50组 · 推腿拉</span>
+        </button>
+        <button class="mode-btn" id="mode-btn-H2" onclick="switchMode('H2')">
+          <span class="m-title">5-7天长假 H2</span>
+          <span class="m-sub">56组 · 上下4练</span>
+        </button>
+      </div>
+
+      <!-- Day Pills -->
+      <div id="day-pills" class="day-pills"></div>
+
+      <!-- Live Progress Strip -->
+      <div class="card">
+        <div class="progress-strip">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="sets-badge" id="live-sets-badge">0/23</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;" id="active-day-title">常规 D1</div>
+              <div style="font-size:11px;color:var(--text-muted);" id="active-day-sub">已完成正式组 · 实时保存</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="date" id="workout-date" class="field-input" style="width:auto;padding:6px 8px;font-size:12px;" />
+            <button class="btn-mini" onclick="confirmResetDraft()">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise Cards List -->
+      <div id="exercise-list"></div>
+
+      <!-- Finish & Save Session Card -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div class="section-title">完成并保存本次训练</div>
+            <div style="font-size:11px;color:var(--text-muted);" id="finish-summary-text">已打卡 0 组 · 总容量 0 kg</div>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div>
+            <label class="field-label">昨晚睡眠(h)</label>
+            <input type="number" step="0.5" id="sess-sleep" class="field-input" value="7.0" />
+          </div>
+          <div>
+            <label class="field-label">全身疲劳(1-5)</label>
+            <select id="sess-fatigue" class="field-input">
+              <option value="1">1 充沛</option>
+              <option value="2">2 轻微</option>
+              <option value="3" selected>3 可控</option>
+              <option value="4">4 较累</option>
+              <option value="5">5 透支</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">关节/肌腱</label>
+            <select id="sess-joints" class="field-input">
+              <option value="无" selected>无不适</option>
+              <option value="轻微">轻微紧绷</option>
+              <option value="明显">明显疼痛</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">训练备注（咖啡因、状态波动、动作体感等）</label>
+          <textarea id="sess-notes" rows="2" class="field-input" placeholder="例如：今日200mg咖啡因，卧推动作稳定，无关节不适..."></textarea>
+        </div>
+        <button class="btn-primary btn-emerald" onclick="saveWorkoutSession()">✓ 完成并保存本次训练</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 16肌群容量池 ==================== -->
+    <section id="tab-volume" class="tab-section">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <div class="section-title">16 肌群解剖学容量池</div>
+            <div style="font-size:11px;color:var(--text-muted);" id="vol-period-label">本周实测（周一至周日）</div>
+          </div>
+          <div class="seg-toggle">
+            <button class="seg-btn active" id="vol-mode-week" onclick="setVolumeWindow('week')">本周实测</button>
+            <button class="seg-btn" id="vol-mode-7d" onclick="setVolumeWindow('7d')">过去7天</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+          <span style="font-size:12px;color:var(--text-muted);" id="vol-target-mode-desc">对照当前模式：常规双休 (46 组)</span>
+          <span style="font-size:18px;font-weight:800;color:var(--emerald);" id="vol-total-text">0 / 46 组</span>
+        </div>
+        <div class="bar-track" style="height:8px;">
+          <div id="vol-total-bar" class="bar-fill" style="width:0%;background:linear-gradient(90deg,var(--emerald),var(--blue));"></div>
+        </div>
+      </div>
+
+      <div id="muscle-pool-grid" class="muscle-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 趋势与4周复盘 ==================== -->
+    <section id="tab-trends" class="tab-section">
+      <!-- Pure Native SVG 1RM Chart -->
+      <div class="card">
+        <div class="section-title" style="color:var(--amber);">三大核心项估测 1RM 趋势 (Epley)</div>
+        <div class="section-desc">内置初始基准（卧推 60kg / 深蹲 56kg / 直腿硬拉 80kg），点击图例可单独开关曲线</div>
+        <div class="chart-legend" id="chart-legend"></div>
+        <div class="svg-wrap" id="svg-chart-container"></div>
+      </div>
+
+      <!-- 4-Week Cycle Recovery & Dynamic Adjustment Form -->
+      <div class="card">
+        <div class="section-title">周期恢复与动态容量调整记录</div>
+        <div class="section-desc">先执行 3–4 周再评估；每次调整仅限 1–2 个肌群</div>
+
+        <div class="form-grid-3">
+          <div>
+            <label class="field-label">均睡眠(h)</label>
+            <input type="number" step="0.5" id="rev-sleep" class="field-input" placeholder="7.0" />
+          </div>
+          <div>
+            <label class="field-label">局部恢复(1-5)</label>
+            <input type="number" min="1" max="5" id="rev-recovery" class="field-input" placeholder="4" />
+          </div>
+          <div>
+            <label class="field-label">关节/肌腱</label>
+            <select id="rev-joints" class="field-input">
+              <option value="无">无不适</option>
+              <option value="轻微">轻微</option>
+              <option value="明显">明显</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">当前体重 (kg)</label>
+            <input type="number" step="0.1" id="rev-weight" class="field-input" placeholder="80.0" />
+          </div>
+          <div>
+            <label class="field-label">当前腰围 (cm)</label>
+            <input type="number" step="0.5" id="rev-waist" class="field-input" placeholder="选填" />
+          </div>
+        </div>
+
+        <label class="field-label">对应评估情况（A–E）</label>
+        <div class="sit-grid" id="sit-grid">
+          <button class="sit-btn active" onclick="selectSituation('A')" data-sit="A">情况 A</button>
+          <button class="sit-btn" onclick="selectSituation('B')" data-sit="B">情况 B</button>
+          <button class="sit-btn" onclick="selectSituation('C')" data-sit="C">情况 C</button>
+          <button class="sit-btn" onclick="selectSituation('D')" data-sit="D">情况 D</button>
+          <button class="sit-btn" onclick="selectSituation('E')" data-sit="E">情况 E</button>
+        </div>
+        <div id="sit-desc" style="font-size:11px;color:var(--amber);background:var(--amber-bg);padding:8px 10px;border-radius:10px;margin-bottom:10px;">
+          情况 A（持续进步且恢复良好）：保持当前容量，不盲目加组。
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="field-label">下周期容量微调决策（限 1–2 个肌群）</label>
+          <textarea id="rev-decision" rows="2" class="field-input" placeholder="例如：中束恢复充分但停滞，下周期周日侧平举 +1 组；其余保持。"></textarea>
+        </div>
+
+        <button class="btn-primary btn-amber" onclick="saveCycleReview()">保存周期复盘记录</button>
+      </div>
+
+      <!-- Saved Cycle Reviews List -->
+      <div id="reviews-list"></div>
+    </section>
+
+    <!-- ==================== TAB 4: 历史与备份 ==================== -->
+    <section id="tab-history" class="tab-section">
+      <!-- AI Markdown Report & JSON Backup -->
+      <div class="card">
+        <div class="section-title">AI 复盘报告与本地数据防丢失</div>
+        <div class="section-desc">脱离云端独立运行，建议每 4 周导出一次 JSON 备份或复制报告发给 AI 迭代</div>
+
+        <div style="display:grid;gap:8px;margin-bottom:12px;">
+          <button class="btn-primary btn-emerald" onclick="copyMarkdownReport()">📋 一键复制 AI Markdown 复盘报告</button>
+          <div class="form-grid-2" style="margin-bottom:0;">
+            <button class="btn-primary btn-secondary" onclick="exportJSONBackup()">💾 导出备份 (.json)</button>
+            <button class="btn-primary btn-secondary" onclick="document.getElementById('json-import-input').click()">📂 导入恢复 (.json)</button>
+            <input type="file" id="json-import-input" accept=".json,application/json" style="display:none;" onchange="importJSONBackup(event)" />
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);">
+          <span id="storage-usage-text">本地存储占用：计算中...</span>
+          <button class="btn-mini" style="color:var(--rose);border-color:rgba(244,63,94,0.35);" onclick="confirmClearAllData()">清空全部数据</button>
+        </div>
+      </div>
+
+      <!-- Workout History List -->
+      <div style="font-size:13px;font-weight:700;margin:4px 2px 8px;color:var(--text-muted);">历史训练打卡记录</div>
+      <div id="history-list"></div>
+    </section>
+
+  </main>
+
+  <!-- Floating Rest Timer -->
+  <div id="floating-timer" class="floating-timer">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+      <div class="timer-clock" id="timer-display">01:15</div>
+      <div style="min-width:0;">
+        <div style="font-size:10px;color:#60a5fa;font-weight:700;">组间休息倒计时</div>
+        <div style="font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="timer-label">准备中</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+      <button class="btn-mini" onclick="adjustTimer(-15)">-15s</button>
+      <button class="btn-mini" onclick="adjustTimer(15)">+15s</button>
+      <button class="btn-mini" style="background:var(--blue);color:#fff;border-color:var(--blue);" onclick="closeTimer()">跳过</button>
+    </div>
+  </div>
+
+  <!-- Bottom Fixed Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" id="nav-workout" onclick="switchMainTab('workout')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>今日打卡</span>
+      </button>
+      <button class="nav-btn" id="nav-volume" onclick="switchMainTab('volume')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>16肌群容量</span>
+      </button>
+      <button class="nav-btn" id="nav-trends" onclick="switchMainTab('trends')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <span>趋势与复盘</span>
+      </button>
+      <button class="nav-btn" id="nav-history" onclick="switchMainTab('history')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>历史与备份</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="section-title" id="modal-title">确认操作</div>
+      <div class="section-desc" id="modal-desc" style="margin-bottom:16px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-mini" style="padding:8px 14px;" onclick="closeConfirmModal()">取消</button>
+        <button id="modal-confirm-btn" class="btn-mini" style="padding:8px 14px;background:var(--rose);color:#fff;border-color:var(--rose);">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATIC DATA: 3 COMPLETE TRAINING MODES & 16 ANATOMICAL MUSCLES
+    // =========================================================================
+    const STORAGE_KEY = 'ngym_v21_standalone_state_v1';
+
+    const MUSCLE_META = [
+      { name: '三角肌中束', priority: '一级', indirect: '坐姿器械推举 (~1.0组)' },
+      { name: '三角肌后束', priority: '一级', indirect: '宽握划船 (~1.0组)' },
+      { name: '三角肌前束', priority: '一级', indirect: '卧推 + 上斜推胸 (~3.0组)' },
+      { name: '肱二头肌', priority: '一级', indirect: '高位下拉 + 划船 (~2.5组)' },
+      { name: '肱三头肌', priority: '一级', indirect: '卧推 + 上斜 + 推举 (~3.5组)' },
+      { name: '胸肌', priority: '二级', indirect: '无' },
+      { name: '背阔肌', priority: '二级', indirect: '宽握划船 (~1.0组)' },
+      { name: '上背肌群', priority: '二级', indirect: '下拉 + 面拉 + 反飞鸟 + 硬拉 (~4.5组)' },
+      { name: '股四头肌', priority: '二级', indirect: '无' },
+      { name: '腘绳肌', priority: '二级', indirect: '无' },
+      { name: '臀大肌', priority: '二级', indirect: '深蹲 + 直腿硬拉 (~3.5组)' },
+      { name: '小腿', priority: '二级', indirect: '无' },
+      { name: '腹肌', priority: '二级', indirect: '深蹲/硬拉抗伸展 (~1.5组)' },
+      { name: '竖脊肌', priority: '三级', indirect: '直腿硬拉 + 深蹲 (~3.5组)' },
+      { name: '大腿内收肌', priority: '三级', indirect: '深蹲 + 硬拉 (~2.0组)' },
+      { name: '臀中/小肌', priority: '三级', indirect: '深蹲骨盆稳定 (~0.5组)' },
+    ];
+
+    const MODES = {
+      REG: {
+        key: 'REG',
+        name: '常规双休',
+        totalTarget: 46,
+        isHoliday: false,
+        days: [
+          {
+            key: 'REG_D1', label: '周六 D1 (23组)', title: '常规 D1｜周六上肢 + 肩臂A',
+            exercises: [
+              { id: 'r1_1', name: '绳索单臂侧平举', muscle: '三角肌中束', sets: 3, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长-中段', alt: '固定器械侧平举' },
+              { id: 'r1_2', name: '平板杠铃卧推', core: true, defaultWeight: 45, muscle: '胸肌', sets: 3, repMin: 6, repMax: 10, rir: '1-2', rest: 165, length: '偏拉长-中段', alt: '史密斯平板卧推 / 哑铃卧推' },
+              { id: 'r1_3', name: '中握高位下拉', muscle: '背阔肌', sets: 3, repMin: 8, repMax: 12, rir: '1-2', rest: 135, length: '偏拉长-中段', alt: '固定器械单臂下拉' },
+              { id: 'r1_4', name: '上斜固定器械推胸', muscle: '胸肌', sets: 2, repMin: 8, repMax: 12, rir: '1(末0-1)', rest: 120, length: '偏拉长-中段', alt: '上斜哑铃卧推' },
+              { id: 'r1_5', name: '胸托器械宽握划船', muscle: '上背肌群', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏中段-缩短', alt: '坐姿绳索宽握划船' },
+              { id: 'r1_6', name: '绳索面拉', muscle: '三角肌后束', sets: 2, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏缩短位', alt: '绳索单臂交叉后束飞鸟' },
+              { id: 'r1_7', name: '绳索下压', muscle: '肱三头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏中段-缩短', alt: '器械坐姿臂屈伸下压' },
+              { id: 'r1_8', name: '牧师凳器械弯举', muscle: '肱二头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长-中段', alt: '牧师凳曲杆弯举' },
+              { id: 'r1_9', name: '站姿器械提踵', muscle: '小腿', sets: 2, repMin: 10, repMax: 15, rir: '0-1', rest: 75, length: '偏拉长位', alt: '史密斯垫片站姿提踵' },
+              { id: 'r1_10', name: '绳索跪姿卷腹', muscle: '腹肌', sets: 2, repMin: 10, repMax: 15, rir: '0-1', rest: 60, length: '偏拉长-中段', alt: '固定器械坐姿卷腹' },
+            ]
+          },
+          {
+            key: 'REG_D2', label: '周日 D2 (23组)', title: '常规 D2｜周日下肢 + 肩臂B',
+            exercises: [
+              { id: 'r2_1', name: '杠铃高杠深蹲', core: true, defaultWeight: 42.5, muscle: '股四头肌', sets: 3, repMin: 6, repMax: 10, rir: '1-2', rest: 180, length: '偏拉长位', alt: '哈克深蹲机 / 史密斯深蹲' },
+              { id: 'r2_2', name: '杠铃直腿硬拉', core: true, defaultWeight: 60, muscle: '腘绳肌', sets: 2, repMin: 6, repMax: 10, rir: '1-2', rest: 180, length: '偏拉长位', alt: '哑铃罗马尼亚硬拉' },
+              { id: 'r2_3', name: '坐姿腿屈伸', muscle: '股四头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 90, length: '偏缩短-中段', alt: '单腿坐姿腿屈伸' },
+              { id: 'r2_4', name: '坐姿腿弯举', muscle: '腘绳肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 90, length: '偏拉长位', alt: '俯卧腿弯举' },
+              { id: 'r2_5', name: '坐姿固定器械推举', muscle: '三角肌前束', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏拉长-中段', alt: '坐姿哑铃推举(75°)' },
+              { id: 'r2_6', name: '哑铃或器械侧平举', muscle: '三角肌中束', sets: 2, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏缩短-中段', alt: '绳索身后拉侧平举' },
+              { id: 'r2_7', name: '反向蝴蝶机飞鸟', muscle: '三角肌后束', sets: 2, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏中段-拉长', alt: '俯身胸托哑铃后束飞鸟' },
+              { id: 'r2_8', name: '过顶绳索臂屈伸', muscle: '肱三头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长位', alt: '仰卧曲杆臂屈伸' },
+              { id: 'r2_9', name: '背身绳索弯举', muscle: '肱二头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长位', alt: '上斜哑铃弯举(45°)' },
+              { id: 'r2_10', name: '腿举机提踵', muscle: '小腿', sets: 2, repMin: 10, repMax: 15, rir: '0-1', rest: 75, length: '偏拉长位', alt: '坐姿器械提踵' },
+              { id: 'r2_11', name: '悬垂举腿', muscle: '腹肌', sets: 2, repMin: 10, repMax: 15, rir: '0-1', rest: 60, length: '偏中段-缩短', alt: '器械卷腹' },
+            ]
+          }
+        ]
+      },
+      H1: {
+        key: 'H1',
+        name: '3天小长假 H1',
+        totalTarget: 50,
+        isHoliday: true,
+        days: [
+          {
+            key: 'H1_D1', label: 'H1-D1 推 (15组)', title: 'H1-D1｜推 + 肩中/前 + 三头 + 腹',
+            exercises: [
+              { id: 'h1_1_1', name: '绳索单臂侧平举', muscle: '三角肌中束', sets: 3, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长-中段', alt: '固定器械侧平举' },
+              { id: 'h1_1_2', name: '平板杠铃卧推', core: true, defaultWeight: 45, muscle: '胸肌', sets: 3, repMin: 6, repMax: 10, rir: '1-2', rest: 165, length: '偏拉长-中段', alt: '史密斯平板卧推' },
+              { id: 'h1_1_3', name: '上斜固定器械推胸', muscle: '胸肌', sets: 3, repMin: 8, repMax: 12, rir: '1(末0-1)', rest: 120, length: '偏拉长-中段', alt: '上斜哑铃卧推' },
+              { id: 'h1_1_4', name: '坐姿固定器械推举', muscle: '三角肌前束', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏拉长-中段', alt: '坐姿哑铃推举' },
+              { id: 'h1_1_5', name: '过顶绳索臂屈伸', muscle: '肱三头肌', sets: 3, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长位', alt: '仰卧曲杆臂屈伸' },
+              { id: 'h1_1_6', name: '绳索跪姿卷腹', muscle: '腹肌', sets: 1, repMin: 10, repMax: 15, rir: '0-1', rest: 60, length: '偏拉长-中段', alt: '固定器械坐姿卷腹' },
+            ]
+          },
+          {
+            key: 'H1_D2', label: 'H1-D2 腿臀 (19组)', title: 'H1-D2｜腿 + 臀/内收/外展 + 臂 + 小腿',
+            exercises: [
+              { id: 'h1_2_1', name: '杠铃高杠深蹲', core: true, defaultWeight: 42.5, muscle: '股四头肌', sets: 3, repMin: 6, repMax: 10, rir: '1-2', rest: 180, length: '偏拉长位', alt: '哈克深蹲机' },
+              { id: 'h1_2_2', name: '杠铃直腿硬拉', core: true, defaultWeight: 60, muscle: '腘绳肌', sets: 2, repMin: 6, repMax: 10, rir: '1-2', rest: 180, length: '偏拉长位', alt: '哑铃罗马尼亚硬拉' },
+              { id: 'h1_2_3', name: '坐姿腿屈伸', muscle: '股四头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 90, length: '偏缩短-中段', alt: '单腿坐姿腿屈伸' },
+              { id: 'h1_2_4', name: '坐姿腿弯举', muscle: '腘绳肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 90, length: '偏拉长位', alt: '俯卧腿弯举' },
+              { id: 'h1_2_5', name: '器械臀推', muscle: '臀大肌', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏缩短-中段', alt: '史密斯臀推 / 保加利亚分腿蹲' },
+              { id: 'h1_2_6', name: '坐姿髋外展机', muscle: '臀中/小肌', sets: 1, repMin: 12, repMax: 15, rir: '0-1', rest: 60, length: '偏缩短位', alt: '绳索侧踢腿' },
+              { id: 'h1_2_7', name: '坐姿髋内收机', muscle: '大腿内收肌', sets: 1, repMin: 12, repMax: 15, rir: '0-1', rest: 60, length: '偏拉长-中段', alt: '哥本哈根内收' },
+              { id: 'h1_2_8', name: '绳索下压', muscle: '肱三头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏中段-缩短', alt: '器械坐姿下压' },
+              { id: 'h1_2_9', name: '牧师凳器械弯举', muscle: '肱二头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长-中段', alt: '曲杆牧师凳弯举' },
+              { id: 'h1_2_10', name: '站姿器械提踵', muscle: '小腿', sets: 2, repMin: 10, repMax: 15, rir: '0-1', rest: 75, length: '偏拉长位', alt: '腿举机提踵' },
+            ]
+          },
+          {
+            key: 'H1_D3', label: 'H1-D3 拉 (16组)', title: 'H1-D3｜拉 + 肩中/后 + 二头',
+            exercises: [
+              { id: 'h1_3_1', name: '哑铃或器械侧平举', muscle: '三角肌中束', sets: 3, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏缩短-中段', alt: '绳索单臂侧平举' },
+              { id: 'h1_3_2', name: '中握高位下拉', muscle: '背阔肌', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 135, length: '偏拉长-中段', alt: '助力引体向上' },
+              { id: 'h1_3_3', name: '单臂绳索下拉', muscle: '背阔肌', sets: 2, repMin: 10, repMax: 12, rir: '1(末0-1)', rest: 90, length: '偏拉长位', alt: '固定器械单臂下拉' },
+              { id: 'h1_3_4', name: '胸托器械宽握划船', muscle: '上背肌群', sets: 3, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏中段-缩短', alt: '坐姿绳索宽握划船' },
+              { id: 'h1_3_5', name: '反向蝴蝶机飞鸟', muscle: '三角肌后束', sets: 3, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏中段-拉长', alt: '绳索面拉' },
+              { id: 'h1_3_6', name: '背身绳索弯举', muscle: '肱二头肌', sets: 3, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长位', alt: '上斜哑铃弯举' },
+            ]
+          }
+        ]
+      },
+      H2: {
+        key: 'H2',
+        name: '5-7天长假 H2',
+        totalTarget: 56,
+        isHoliday: true,
+        days: [
+          {
+            key: 'H2_UA', label: '上A (14组)', title: 'H2-上A｜胸背前束 + 小腿腹肌',
+            exercises: [
+              { id: 'h2_1_1', name: '平板杠铃卧推', core: true, defaultWeight: 45, muscle: '胸肌', sets: 2, repMin: 6, repMax: 10, rir: '1-2', rest: 165, length: '偏拉长-中段', alt: '史密斯平板卧推' },
+              { id: 'h2_1_2', name: '上斜固定器械推胸', muscle: '胸肌', sets: 2, repMin: 8, repMax: 12, rir: '1(末0-1)', rest: 120, length: '偏拉长-中段', alt: '上斜哑铃卧推' },
+              { id: 'h2_1_3', name: '中握高位下拉', muscle: '背阔肌', sets: 3, repMin: 8, repMax: 12, rir: '1-2', rest: 135, length: '偏拉长-中段', alt: '器械单臂下拉' },
+              { id: 'h2_1_4', name: '胸托器械宽握划船', muscle: '上背肌群', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏中段-缩短', alt: '坐姿绳索宽握划船' },
+              { id: 'h2_1_5', name: '坐姿固定器械推举', muscle: '三角肌前束', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏拉长-中段', alt: '坐姿哑铃推举' },
+              { id: 'h2_1_6', name: '站姿器械提踵', muscle: '小腿', sets: 1, repMin: 10, repMax: 15, rir: '0-1', rest: 75, length: '偏拉长位', alt: '腿举机提踵' },
+              { id: 'h2_1_7', name: '绳索跪姿卷腹', muscle: '腹肌', sets: 2, repMin: 10, repMax: 15, rir: '0-1', rest: 60, length: '偏拉长-中段', alt: '器械坐姿卷腹' },
+            ]
+          },
+          {
+            key: 'H2_LA', label: '下A (14组)', title: 'H2-下A｜深蹲腿弯举 + 肩臂A',
+            exercises: [
+              { id: 'h2_2_1', name: '杠铃高杠深蹲', core: true, defaultWeight: 42.5, muscle: '股四头肌', sets: 3, repMin: 6, repMax: 10, rir: '1-2', rest: 180, length: '偏拉长位', alt: '哈克深蹲机' },
+              { id: 'h2_2_2', name: '坐姿腿弯举', muscle: '腘绳肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 90, length: '偏拉长位', alt: '俯卧腿弯举' },
+              { id: 'h2_2_3', name: '绳索单臂侧平举', muscle: '三角肌中束', sets: 3, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长-中段', alt: '固定器械侧平举' },
+              { id: 'h2_2_4', name: '绳索面拉', muscle: '三角肌后束', sets: 2, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏缩短位', alt: '绳索交叉后束飞鸟' },
+              { id: 'h2_2_5', name: '绳索下压', muscle: '肱三头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏中段-缩短', alt: '器械臂屈伸下压' },
+              { id: 'h2_2_6', name: '牧师凳器械弯举', muscle: '肱二头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长-中段', alt: '曲杆弯举' },
+            ]
+          },
+          {
+            key: 'H2_UB', label: '上B (12组)', title: 'H2-上B（休1天后）｜胸背 + 臀推小腿',
+            exercises: [
+              { id: 'h2_3_1', name: '上斜固定器械推胸', muscle: '胸肌', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏拉长-中段', alt: '史密斯上斜卧推' },
+              { id: 'h2_3_2', name: '蝴蝶机夹胸', muscle: '胸肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 90, length: '偏中段-缩短', alt: '龙门架夹胸' },
+              { id: 'h2_3_3', name: '单臂绳索下拉', muscle: '背阔肌', sets: 3, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏拉长位', alt: '对握高位下拉' },
+              { id: 'h2_3_4', name: '坐姿绳索宽握划船', muscle: '上背肌群', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏中段-缩短', alt: '胸托器械划船' },
+              { id: 'h2_3_5', name: '器械臀推', muscle: '臀大肌', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏缩短-中段', alt: '史密斯臀推' },
+              { id: 'h2_3_6', name: '腿举机提踵', muscle: '小腿', sets: 1, repMin: 10, repMax: 15, rir: '0-1', rest: 75, length: '偏拉长位', alt: '坐姿提踵' },
+            ]
+          },
+          {
+            key: 'H2_LB', label: '下B (16组)', title: 'H2-下B｜直腿硬拉哈克 + 肩臂B',
+            exercises: [
+              { id: 'h2_4_1', name: '杠铃直腿硬拉', core: true, defaultWeight: 60, muscle: '腘绳肌', sets: 2, repMin: 6, repMax: 10, rir: '1-2', rest: 180, length: '偏拉长位', alt: '哑铃罗马尼亚硬拉' },
+              { id: 'h2_4_2', name: '哈克深蹲机', muscle: '股四头肌', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 150, length: '偏拉长位', alt: '倒蹬腿举 / 史密斯深蹲' },
+              { id: 'h2_4_3', name: '坐姿腿屈伸', muscle: '股四头肌', sets: 1, repMin: 10, repMax: 15, rir: '0-1', rest: 90, length: '偏缩短-中段', alt: '单腿坐姿腿屈伸' },
+              { id: 'h2_4_4', name: '哑铃或器械侧平举', muscle: '三角肌中束', sets: 3, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏缩短-中段', alt: '绳索侧平举' },
+              { id: 'h2_4_5', name: '反向蝴蝶机飞鸟', muscle: '三角肌后束', sets: 2, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏中段-拉长', alt: '俯身胸托哑铃飞鸟' },
+              { id: 'h2_4_6', name: '过顶绳索臂屈伸', muscle: '肱三头肌', sets: 3, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长位', alt: '仰卧曲杆臂屈伸' },
+              { id: 'h2_4_7', name: '背身绳索弯举', muscle: '肱二头肌', sets: 3, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长位', alt: '上斜哑铃弯举' },
+            ]
+          }
+        ]
+      }
+    };
+
+    const SITUATION_DESCS = {
+      A: '情况 A（持续进步且恢复良好）：保持当前容量，不盲目加组。',
+      B: '情况 B（目标肌群停滞但恢复充分）：核查睡眠、蛋白与技术后，仅为该肌群 +1~2 组/周。',
+      C: '情况 C（局部恢复不足）：减少该肌群 1~2 组，降低力竭频率或更换低损伤动作。',
+      D: '情况 D（全身恢复不足）：安排 1 周减量周（组数减半，重量 85%–90%，RIR 3–4）。',
+      E: '情况 E（关节或肌腱持续不适）：暂停诱发动作，调轻负荷/幅度，必要时专业评估。'
+    };
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    let appState = {
+      activeTab: 'workout',
+      activeMode: 'REG',
+      activeDayKey: 'REG_D1',
+      volumeWindow: 'week', // 'week' or '7d'
+      selectedSituation: 'A',
+      chartVisible: { bench: true, squat: true, sldl: true },
+      drafts: {},      // keyed by dayKey -> array of exercise draft states
+      workouts: [],    // saved workout sessions
+      reviews: []      // saved 4-week cycle reviews
+    };
+
+    function getTodayStr() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+
+    function getMusclePriority(muscleName) {
+      const found = MUSCLE_META.find(m => m.name === muscleName);
+      return found ? found.priority : '二级';
+    }
+
+    function buildDraftForDay(dayObj) {
+      return dayObj.exercises.map(ex => ({
+        ...ex,
+        useAlt: false,
+        setsData: Array.from({ length: ex.sets }, () => ({
+          weight: ex.defaultWeight !== undefined ? String(ex.defaultWeight) : '',
+          reps: '',
+          rir: ex.core ? '2' : '1',
+          done: false
+        }))
+      }));
+    }
+
+    function ensureDraft(dayKey) {
+      if (appState.drafts[dayKey]) return appState.drafts[dayKey];
+      for (const mKey of Object.keys(MODES)) {
+        const dayObj = MODES[mKey].days.find(d => d.key === dayKey);
+        if (dayObj) {
+          appState.drafts[dayKey] = buildDraftForDay(dayObj);
+          return appState.drafts[dayKey];
+        }
+      }
+      return [];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            chartVisible: { bench: true, squat: true, sldl: true, ...(parsed.chartVisible || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      ensureDraft(appState.activeDayKey);
+    }
+
+    function saveState() {
+      try {
+        const json = JSON.stringify(appState);
+        localStorage.setItem(STORAGE_KEY, json);
+        updateStorageIndicator(json.length);
+      } catch (e) {
+        showToast('本地存储空间不足，请导出备份', 'error');
+      }
+    }
+
+    function updateStorageIndicator(byteLen) {
+      const len = byteLen !== undefined ? byteLen : (localStorage.getItem(STORAGE_KEY) || '').length;
+      const kb = (len / 1024).toFixed(1);
+      const pill = document.getElementById('storage-pill');
+      const usage = document.getElementById('storage-usage-text');
+      if (pill) pill.textContent = `已存本地 ${kb}KB`;
+      if (usage) usage.textContent = `本地存储占用：${kb} KB（${appState.workouts.length} 条训练 / ${appState.reviews.length} 条复盘）`;
+    }
+
+    // =========================================================================
+    // 3. UI HELPERS: TOAST, MODAL, WEB AUDIO BEEP
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    let modalConfirmCb = null;
+    function openConfirmModal(title, desc, cb) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      modalConfirmCb = cb;
+      document.getElementById('confirm-modal').classList.add('show');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('show');
+      modalConfirmCb = null;
+    }
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (modalConfirmCb) modalConfirmCb();
+      closeConfirmModal();
+    });
+
+    // Zero-dependency Web Audio API Beep
+    function playTimerBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const playTone = (freq, start, dur) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + start);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + start);
+          osc.stop(ctx.currentTime + start + dur);
+        };
+        playTone(880, 0, 0.16);
+        playTone(1174, 0.18, 0.22);
+      } catch (e) { /* Ignore autoplay restrictions */ }
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & MODE SWITCHING
+    // =========================================================================
+    function switchMainTab(tab) {
+      appState.activeTab = tab;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`nav-${tab}`).classList.add('active');
+
+      if (tab === 'volume') renderVolumePool();
+      if (tab === 'trends') { renderSVGChart(); renderReviewsList(); }
+      if (tab === 'history') { renderHistoryList(); updateStorageIndicator(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchMode(modeKey) {
+      appState.activeMode = modeKey;
+      const mode = MODES[modeKey];
+      appState.activeDayKey = mode.days[0].key;
+      ensureDraft(appState.activeDayKey);
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function switchDay(dayKey) {
+      appState.activeDayKey = dayKey;
+      ensureDraft(dayKey);
+      saveState();
+      renderWorkoutTab();
+    }
+
+    // =========================================================================
+    // 5. TAB 1: WORKOUT LOGGER
+    // =========================================================================
+    function getLastRecordSummary(exBaseName) {
+      for (const w of appState.workouts) {
+        const found = (w.exercises || []).find(e => e.baseName === exBaseName || e.name === exBaseName);
+        if (found && found.setsData && found.setsData.some(s => s.done)) {
+          const done = found.setsData.filter(s => s.done);
+          const str = done.map(s => `${s.weight || 0}×${s.reps || 0}`).join(' / ');
+          return `上次 (${w.date.slice(5)}): ${str}`;
+        }
+      }
+      return '';
+    }
+
+    function renderWorkoutTab() {
+      const mode = MODES[appState.activeMode];
+      const tag = document.getElementById('header-mode-tag');
+      tag.textContent = `${mode.name} ${mode.totalTarget}组`;
+      tag.style.background = mode.isHoliday ? 'var(--blue-bg)' : 'var(--emerald-bg)';
+      tag.style.color = mode.isHoliday ? '#93c5fd' : 'var(--emerald)';
+      tag.style.borderColor = mode.isHoliday ? 'rgba(59,130,246,0.45)' : 'rgba(16,185,129,0.45)';
+
+      // Mode buttons
+      ['REG', 'H1', 'H2'].forEach(k => {
+        const btn = document.getElementById(`mode-btn-${k}`);
+        btn.className = 'mode-btn';
+        if (k === appState.activeMode) {
+          btn.classList.add(MODES[k].isHoliday ? 'active-holiday' : 'active-reg');
+        }
+      });
+
+      // Day pills
+      const pillsEl = document.getElementById('day-pills');
+      pillsEl.innerHTML = mode.days.map(d => {
+        const isActive = d.key === appState.activeDayKey;
+        const activeCls = isActive ? (mode.isHoliday ? 'active-holiday' : 'active-reg') : '';
+        return `<button class="day-pill ${activeCls}" onclick="switchDay('${d.key}')">${d.label}</button>`;
+      }).join('');
+
+      const dayObj = mode.days.find(d => d.key === appState.activeDayKey) || mode.days[0];
+      document.getElementById('active-day-title').textContent = dayObj.title;
+
+      const draft = ensureDraft(dayObj.key);
+      let doneSets = 0, totalSets = 0, totalVolKg = 0;
+
+      const listEl = document.getElementById('exercise-list');
+      listEl.innerHTML = draft.map((ex, exIdx) => {
+        const activeName = ex.useAlt ? ex.alt : ex.name;
+        const priority = getMusclePriority(ex.muscle);
+        const exDone = ex.setsData.filter(s => s.done);
+        doneSets += exDone.length;
+        totalSets += ex.setsData.length;
+        exDone.forEach(s => {
+          totalVolKg += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+        });
+
+        // Double Progression check: all planned sets done, reps >= repMax, RIR >= 0
+        const dpHit = ex.setsData.length > 0 &&
+          exDone.length === ex.setsData.length &&
+          ex.setsData.every(s => (parseInt(s.reps, 10) || 0) >= ex.repMax && (parseFloat(s.rir) >= 0));
+
+        const lastStr = getLastRecordSummary(ex.name);
+        const pBadge = priority === '一级'
+          ? '<span class="badge badge-p1">一级特重点</span>'
+          : (priority === '二级' ? '<span class="badge badge-p2">二级</span>' : '<span class="badge badge-p3">三级</span>');
+
+        return `
+          <div class="card ${dpHit ? 'card-highlight-emerald' : (ex.core ? 'card-highlight-amber' : '')}">
+            <div class="ex-header">
+              <div style="min-width:0;">
+                <div class="ex-name-row">
+                  <span style="font-size:11px;color:var(--text-dim);font-weight:700;">#${exIdx + 1}</span>
+                  <span class="ex-name">${activeName}</span>
+                  ${ex.core ? '<span class="badge badge-core">核心</span>' : ''}
+                  ${pBadge}
+                  ${dpHit ? '<span class="badge badge-dp">▲ 达标建议加重</span>' : ''}
+                </div>
+                <div class="ex-meta">
+                  <span>🎯 ${ex.muscle}</span>
+                  <span>🔢 ${ex.repMin}-${ex.repMax}次</span>
+                  <span>⚡ RIR ${ex.rir}</span>
+                  <span>📐 ${ex.length}</span>
+                </div>
+                ${lastStr ? `<div class="ex-last">${lastStr}</div>` : ''}
+              </div>
+              <button class="btn-mini ${ex.useAlt ? 'active' : ''}" onclick="toggleAlt(${exIdx})">
+                ${ex.useAlt ? '换回原动作' : '切换替代'}
+              </button>
+            </div>
+
+            <div class="sets-header">
+              <div>组</div>
+              <div>重量 (kg)</div>
+              <div>次数</div>
+              <div>RIR</div>
+              <div>完成</div>
+            </div>
+
+            ${ex.setsData.map((s, sIdx) => `
+              <div class="set-row ${s.done ? 'done' : ''}">
+                <div class="set-num">S${sIdx + 1}</div>
+                <div class="weight-group">
+                  <button class="step-btn" onclick="stepWeight(${exIdx},${sIdx},-2.5)">−</button>
+                  <input type="number" step="0.5" inputmode="decimal" class="cell-input" value="${s.weight}" placeholder="kg"
+                    oninput="updateSetVal(${exIdx},${sIdx},'weight',this.value)" />
+                  <button class="step-btn" onclick="stepWeight(${exIdx},${sIdx},2.5)">+</button>
+                </div>
+                <input type="number" inputmode="numeric" class="cell-input" value="${s.reps}" placeholder="${ex.repMin}-${ex.repMax}"
+                  oninput="updateSetVal(${exIdx},${sIdx},'reps',this.value)" />
+                <select class="cell-select" onchange="updateSetVal(${exIdx},${sIdx},'rir',this.value)">
+                  <option value="0" ${s.rir === '0' ? 'selected' : ''}>0</option>
+                  <option value="1" ${s.rir === '1' ? 'selected' : ''}>1</option>
+                  <option value="2" ${s.rir === '2' ? 'selected' : ''}>2</option>
+                  <option value="3" ${s.rir === '3' ? 'selected' : ''}>3</option>
+                </select>
+                <button class="done-btn ${s.done ? 'checked' : ''}" onclick="toggleSetDone(${exIdx},${sIdx})">
+                  <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </button>
+              </div>
+            `).join('')}
+
+            <div class="ex-footer">
+              <div style="display:flex;gap:6px;">
+                <button class="btn-mini" onclick="changeSetCount(${exIdx},-1)">-1组</button>
+                <button class="btn-mini" onclick="changeSetCount(${exIdx},1)">+1组</button>
+              </div>
+              <button class="btn-mini" style="color:#60a5fa;border-color:rgba(59,130,246,0.35);" onclick="startRestTimer(${ex.rest},'${activeName}')">
+                ⏱ 休 ${ex.rest}s
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('live-sets-badge').textContent = `${doneSets}/${totalSets}`;
+      document.getElementById('finish-summary-text').textContent = `已打卡 ${doneSets} 组 · 总容量 ${Math.round(totalVolKg)} kg`;
+    }
+
+    function updateSetVal(exIdx, sIdx, field, val) {
+      const draft = ensureDraft(appState.activeDayKey);
+      draft[exIdx].setsData[sIdx][field] = val;
+      saveState();
+      // Update summary volume without losing input focus
+      let doneSets = 0, totalVolKg = 0;
+      draft.forEach(ex => ex.setsData.forEach(s => {
+        if (s.done) {
+          doneSets++;
+          totalVolKg += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+        }
+      }));
+      document.getElementById('finish-summary-text').textContent = `已打卡 ${doneSets} 组 · 总容量 ${Math.round(totalVolKg)} kg`;
+    }
+
+    function stepWeight(exIdx, sIdx, delta) {
+      const draft = ensureDraft(appState.activeDayKey);
+      const cur = parseFloat(draft[exIdx].setsData[sIdx].weight) || 0;
+      const next = Math.max(0, Math.round((cur + delta) * 10) / 10);
+      draft[exIdx].setsData[sIdx].weight = String(next);
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function toggleSetDone(exIdx, sIdx) {
+      const draft = ensureDraft(appState.activeDayKey);
+      const ex = draft[exIdx];
+      const s = ex.setsData[sIdx];
+      s.done = !s.done;
+      saveState();
+      renderWorkoutTab();
+      if (s.done) {
+        startRestTimer(ex.rest, ex.useAlt ? ex.alt : ex.name);
+      }
+    }
+
+    function toggleAlt(exIdx) {
+      const draft = ensureDraft(appState.activeDayKey);
+      draft[exIdx].useAlt = !draft[exIdx].useAlt;
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function changeSetCount(exIdx, delta) {
+      const draft = ensureDraft(appState.activeDayKey);
+      const ex = draft[exIdx];
+      if (delta < 0 && ex.setsData.length <= 1) {
+        showToast('至少保留 1 组', 'warn');
+        return;
+      }
+      if (delta > 0) {
+        const last = ex.setsData[ex.setsData.length - 1] || { weight: '', reps: '', rir: '1' };
+        ex.setsData.push({ weight: last.weight, reps: last.reps, rir: last.rir, done: false });
+      } else {
+        ex.setsData.pop();
+      }
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function confirmResetDraft() {
+      openConfirmModal('重置当前训练日草稿', '将清空当前页面的所有已填重量、次数和勾选状态，不影响已保存的历史记录。', () => {
+        const mode = MODES[appState.activeMode];
+        const dayObj = mode.days.find(d => d.key === appState.activeDayKey);
+        appState.drafts[appState.activeDayKey] = buildDraftForDay(dayObj);
+        saveState();
+        renderWorkoutTab();
+        showToast('已重置当前草稿', 'warn');
+      });
+    }
+
+    function saveWorkoutSession() {
+      const mode = MODES[appState.activeMode];
+      const dayObj = mode.days.find(d => d.key === appState.activeDayKey);
+      const draft = ensureDraft(dayObj.key);
+      let completedSets = 0, totalVolKg = 0;
+
+      draft.forEach(ex => ex.setsData.forEach(s => {
+        if (s.done) {
+          completedSets++;
+          totalVolKg += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+        }
+      }));
+
+      if (completedSets === 0) {
+        showToast('请至少勾选完成 1 组正式组再保存', 'warn');
+        return;
+      }
+
+      const record = {
+        id: 'w_' + Date.now(),
+        date: document.getElementById('workout-date').value || getTodayStr(),
+        modeKey: mode.key,
+        modeName: mode.name,
+        dayKey: dayObj.key,
+        dayTitle: dayObj.title,
+        totalSets: completedSets,
+        totalVolumeKg: Math.round(totalVolKg),
+        sleep: parseFloat(document.getElementById('sess-sleep').value) || 7,
+        fatigue: parseInt(document.getElementById('sess-fatigue').value, 10) || 3,
+        joints: document.getElementById('sess-joints').value || '无',
+        notes: document.getElementById('sess-notes').value.trim(),
+        createdAt: Date.now(),
+        exercises: draft.map(ex => ({
+          baseName: ex.name,
+          name: ex.useAlt ? ex.alt : ex.name,
+          muscle: ex.muscle,
+          core: !!ex.core,
+          setsData: ex.setsData.map(s => ({
+            weight: parseFloat(s.weight) || 0,
+            reps: parseInt(s.reps, 10) || 0,
+            rir: s.rir,
+            done: s.done
+          }))
+        }))
+      };
+
+      appState.workouts.unshift(record);
+      appState.workouts.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+      // Reset draft checkmarks but keep weights for next time convenience
+      draft.forEach(ex => ex.setsData.forEach(s => { s.done = false; }));
+      document.getElementById('sess-notes').value = '';
+
+      saveState();
+      renderWorkoutTab();
+      showToast(`已保存 ${dayObj.label}（${completedSets}组 / ${record.totalVolumeKg}kg）`, 'success');
+    }
+
+    // =========================================================================
+    // 6. FLOATING REST TIMER
+    // =========================================================================
+    let timerId = null;
+    let timerSec = 0;
+
+    function startRestTimer(seconds, label) {
+      clearInterval(timerId);
+      timerSec = seconds;
+      document.getElementById('timer-label').textContent = label;
+      document.getElementById('floating-timer').classList.add('show');
+      renderTimerClock();
+      timerId = setInterval(() => {
+        timerSec--;
+        renderTimerClock();
+        if (timerSec <= 0) {
+          clearInterval(timerId);
+          document.getElementById('floating-timer').classList.remove('show');
+          showToast('⏱ 组间休息结束，准备下一组！', 'success');
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          playTimerBeep();
+        }
+      }, 1000);
+    }
+
+    function renderTimerClock() {
+      const m = Math.floor(Math.max(0, timerSec) / 60);
+      const s = Math.max(0, timerSec) % 60;
+      document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function adjustTimer(delta) {
+      timerSec = Math.max(5, timerSec + delta);
+      renderTimerClock();
+    }
+
+    function closeTimer() {
+      clearInterval(timerId);
+      document.getElementById('floating-timer').classList.remove('show');
+    }
+
+    // =========================================================================
+    // 7. TAB 2: 16-MUSCLE VOLUME POOL
+    // =========================================================================
+    function setVolumeWindow(win) {
+      appState.volumeWindow = win;
+      document.getElementById('vol-mode-week').classList.toggle('active', win === 'week');
+      document.getElementById('vol-mode-7d').classList.toggle('active', win === '7d');
+      renderVolumePool();
+    }
+
+    function getModeTargetsMap(modeKey) {
+      const targets = {};
+      MUSCLE_META.forEach(m => { targets[m.name] = { sets: 0, freq: 0 }; });
+      const mode = MODES[modeKey];
+      mode.days.forEach(d => {
+        const dayMuscles = new Set();
+        d.exercises.forEach(ex => {
+          if (targets[ex.muscle]) {
+            targets[ex.muscle].sets += ex.sets;
+            dayMuscles.add(ex.muscle);
+          }
+        });
+        dayMuscles.forEach(m => { if (targets[m]) targets[m].freq += 1; });
+      });
+      return targets;
+    }
+
+    function renderVolumePool() {
+      const now = new Date();
+      now.setHours(23, 59, 59, 999);
+      let startDate;
+      if (appState.volumeWindow === 'week') {
+        const d = new Date();
+        const day = d.getDay();
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+        startDate = new Date(d.setDate(diff));
+        startDate.setHours(0, 0, 0, 0);
+        document.getElementById('vol-period-label').textContent = `本周实测（${startDate.toISOString().slice(5, 10)} 至今）`;
+      } else {
+        startDate = new Date(Date.now() - 6 * 86400000);
+        startDate.setHours(0, 0, 0, 0);
+        document.getElementById('vol-period-label').textContent = `过去 7 天滚动统计（${startDate.toISOString().slice(5, 10)} 至今）`;
+      }
+
+      const mode = MODES[appState.activeMode];
+      const targetMap = getModeTargetsMap(mode.key);
+      const actualMap = {};
+      const actualFreqDays = {};
+      MUSCLE_META.forEach(m => { actualMap[m.name] = 0; actualFreqDays[m.name] = new Set(); });
+
+      let totalActual = 0;
+      appState.workouts.forEach(w => {
+        const wd = new Date(w.date + 'T12:00:00');
+        if (wd >= startDate && wd <= now) {
+          (w.exercises || []).forEach(ex => {
+            const c = (ex.setsData || []).filter(s => s.done).length;
+            if (c > 0 && actualMap[ex.muscle] !== undefined) {
+              actualMap[ex.muscle] += c;
+              actualFreqDays[ex.muscle].add(w.date + '_' + w.dayKey);
+              totalActual += c;
+            }
+          });
+        }
+      });
+
+      document.getElementById('vol-target-mode-desc').textContent = `对照当前模式：${mode.name} (${mode.totalTarget} 组)`;
+      document.getElementById('vol-total-text').textContent = `${totalActual} / ${mode.totalTarget} 组`;
+      const totalPct = Math.min(100, Math.round((totalActual / mode.totalTarget) * 100));
+      document.getElementById('vol-total-bar').style.width = `${totalPct}%`;
+
+      const grid = document.getElementById('muscle-pool-grid');
+      grid.innerHTML = MUSCLE_META.map(m => {
+        const actual = actualMap[m.name] || 0;
+        const target = targetMap[m.name].sets;
+        const targetFreq = targetMap[m.name].freq;
+        const actualFreq = actualFreqDays[m.name].size;
+        const pct = target > 0 ? Math.min(100, Math.round((actual / target) * 100)) : (actual > 0 ? 100 : 0);
+        const isP1 = m.priority === '一级';
+        const barColor = (target > 0 && actual >= target) ? 'var(--emerald)' : (isP1 ? 'var(--amber)' : 'var(--blue)');
+
+        return `
+          <div class="muscle-card ${isP1 ? 'p1' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-weight:700;font-size:13px;">${m.name}</span>
+                <span class="badge ${isP1 ? 'badge-p1' : (m.priority === '二级' ? 'badge-p2' : 'badge-p3')}">${m.priority}</span>
+              </div>
+              <span style="font-size:13px;font-weight:800;color:${(target > 0 && actual >= target) ? 'var(--emerald)' : 'var(--text)'};">
+                ${actual} / ${target} 组
+              </span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%;background:${barColor};"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-dim);">
+              <span>频率：实测 ${actualFreq}次 / 目标 ${targetFreq}次</span>
+              <span>间接：${m.indirect}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. TAB 3: NATIVE SVG 1RM CHART & 4-WEEK CYCLE REVIEW
+    // =========================================================================
+    function calcEpley1RM(w, r) {
+      if (!w || !r) return 0;
+      if (r === 1) return w;
+      return Math.round(w * (1 + r / 30) * 10) / 10;
+    }
+
+    function toggleChartSeries(key) {
+      appState.chartVisible[key] = !appState.chartVisible[key];
+      renderSVGChart();
+    }
+
+    function renderSVGChart() {
+      const seriesMeta = [
+        { key: 'bench', label: '平板卧推', color: '#f59e0b', match: '平板杠铃卧推', base: 60 },
+        { key: 'squat', label: '高杠深蹲', color: '#10b981', match: '杠铃高杠深蹲', base: 56 },
+        { key: 'sldl', label: '直腿硬拉', color: '#3b82f6', match: '杠铃直腿硬拉', base: 80 },
+      ];
+
+      // Render clickable legend
+      document.getElementById('chart-legend').innerHTML = seriesMeta.map(s => `
+        <button class="legend-chip ${appState.chartVisible[s.key] ? '' : 'off'}" onclick="toggleChartSeries('${s.key}')">
+          <span class="legend-dot" style="background:${s.color};"></span>
+          <span>${s.label}</span>
+        </button>
+      `).join('');
+
+      // Gather chronological points
+      const points = [{ label: '基准', bench: 60, squat: 56, sldl: 80 }];
+      const chrono = [...appState.workouts].reverse();
+      chrono.forEach(w => {
+        let row = { label: w.date.slice(5), bench: null, squat: null, sldl: null };
+        let hasAny = false;
+        (w.exercises || []).forEach(ex => {
+          const done = (ex.setsData || []).filter(s => s.done && s.weight > 0 && s.reps > 0);
+          if (!done.length) return;
+          const best = Math.max(...done.map(s => calcEpley1RM(s.weight, s.reps)));
+          seriesMeta.forEach(sm => {
+            if (ex.baseName === sm.match) { row[sm.key] = best; hasAny = true; }
+          });
+        });
+        if (hasAny) points.push(row);
+      });
+
+      // Compute Y bounds
+      let minVal = 40, maxVal = 90;
+      const allVals = [];
+      points.forEach(p => seriesMeta.forEach(s => {
+        if (appState.chartVisible[s.key] && p[s.key] !== null) allVals.push(p[s.key]);
+      }));
+      if (allVals.length) {
+        minVal = Math.max(0, Math.floor((Math.min(...allVals) - 8) / 5) * 5);
+        maxVal = Math.ceil((Math.max(...allVals) + 8) / 5) * 5;
+      }
+
+      const W = 640, H = 220, padL = 38, padR = 18, padT = 18, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xStep = points.length > 1 ? plotW / (points.length - 1) : plotW / 2;
+      const getX = idx => points.length > 1 ? padL + idx * xStep : padL + plotW / 2;
+      const getY = val => padT + plotH - ((val - minVal) / (maxVal - minVal || 1)) * plotH;
+
+      // Grid lines
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+      const yTicks = 4;
+      for (let i = 0; i <= yTicks; i++) {
+        const val = Math.round(minVal + (i / yTicks) * (maxVal - minVal));
+        const y = getY(val);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#27272e" stroke-dasharray="3,3" />`;
+        svg += `<text x="${padL - 6}" y="${y + 4}" fill="#71717a" font-size="10" text-anchor="end">${val}</text>`;
+      }
+
+      // X labels
+      points.forEach((p, idx) => {
+        const x = getX(idx);
+        svg += `<text x="${x}" y="${H - 8}" fill="#a1a1aa" font-size="10" text-anchor="middle">${p.label}</text>`;
+      });
+
+      // Series polylines & dots
+      seriesMeta.forEach(sm => {
+        if (!appState.chartVisible[sm.key]) return;
+        const coords = [];
+        points.forEach((p, idx) => {
+          if (p[sm.key] !== null) coords.push({ x: getX(idx), y: getY(p[sm.key]), v: p[sm.key] });
+        });
+        if (coords.length > 1) {
+          const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+          svg += `<polyline fill="none" stroke="${sm.color}" stroke-width="2.5" stroke-linejoin="round" points="${poly}" />`;
+        }
+        coords.forEach(c => {
+          svg += `<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${sm.color}" stroke="#09090b" stroke-width="1.5" />`;
+          svg += `<text x="${c.x}" y="${c.y - 8}" fill="${sm.color}" font-size="10" font-weight="700" text-anchor="middle">${c.v}</text>`;
+        });
+      });
+
+      svg += `</svg>`;
+      document.getElementById('svg-chart-container').innerHTML = svg;
+    }
+
+    function selectSituation(code) {
+      appState.selectedSituation = code;
+      document.querySelectorAll('.sit-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.sit === code);
+      });
+      document.getElementById('sit-desc').textContent = SITUATION_DESCS[code];
+    }
+
+    function saveCycleReview() {
+      const decision = document.getElementById('rev-decision').value.trim();
+      if (!decision) {
+        showToast('请填写下周期容量微调决策', 'warn');
+        return;
+      }
+      const item = {
+        id: 'rev_' + Date.now(),
+        date: getTodayStr(),
+        sleep: document.getElementById('rev-sleep').value || '-',
+        recovery: document.getElementById('rev-recovery').value || '-',
+        joints: document.getElementById('rev-joints').value,
+        weight: document.getElementById('rev-weight').value || '-',
+        waist: document.getElementById('rev-waist').value || '-',
+        situation: appState.selectedSituation,
+        decision
+      };
+      appState.reviews.unshift(item);
+      document.getElementById('rev-decision').value = '';
+      saveState();
+      renderReviewsList();
+      showToast('周期复盘记录已保存', 'success');
+    }
+
+    function renderReviewsList() {
+      const el = document.getElementById('reviews-list');
+      if (!appState.reviews.length) {
+        el.innerHTML = '<div class="card" style="text-align:center;color:var(--text-dim);font-size:12px;">暂无周期复盘记录</div>';
+        return;
+      }
+      el.innerHTML = appState.reviews.map(r => `
+        <div class="card card-highlight-amber">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge badge-p1">情况 ${r.situation}</span>
+              <span style="font-size:12px;font-weight:700;">${r.date}</span>
+            </div>
+            <button class="btn-mini" style="color:var(--rose);" onclick="deleteReview('${r.id}')">删除</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">
+            均睡 ${r.sleep}h · 恢复 ${r.recovery}/5 · 关节 ${r.joints} · 体重 ${r.weight}kg · 腰围 ${r.waist}cm
+          </div>
+          <div style="font-size:12px;color:var(--text);">${r.decision}</div>
+        </div>
+      `).join('');
+    }
+
+    function deleteReview(id) {
+      openConfirmModal('删除复盘记录', '确定删除这条周期复盘记录吗？', () => {
+        appState.reviews = appState.reviews.filter(r => r.id !== id);
+        saveState();
+        renderReviewsList();
+        showToast('已删除复盘记录', 'warn');
+      });
+    }
+
+    // =========================================================================
+    // 9. TAB 4: HISTORY, MARKDOWN REPORT & JSON BACKUP/RESTORE
+    // =========================================================================
+    function renderHistoryList() {
+      const el = document.getElementById('history-list');
+      if (!appState.workouts.length) {
+        el.innerHTML = '<div class="card" style="text-align:center;color:var(--text-dim);font-size:12px;padding:28px;">暂无训练记录，完成首次打卡后将在此显示</div>';
+        return;
+      }
+      el.innerHTML = appState.workouts.map(w => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="font-weight:700;font-size:14px;">${w.dayTitle}</span>
+                <span class="badge badge-dp">${w.totalSets} 组</span>
+                <span class="badge badge-p2">${w.totalVolumeKg || 0} kg</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+                ${w.date} · ${w.modeName} · 睡 ${w.sleep}h · 疲劳 ${w.fatigue}/5 · 关节: ${w.joints}
+              </div>
+            </div>
+            <button class="btn-mini" style="color:var(--rose);" onclick="deleteWorkout('${w.id}')">删除</button>
+          </div>
+          ${w.notes ? `<div style="margin-top:8px;padding:8px 10px;background:#0d0d11;border-radius:8px;font-size:12px;color:var(--text-muted);">${w.notes}</div>` : ''}
+          <details>
+            <summary>▸ 展开动作与组数明细</summary>
+            <div class="history-detail-list">
+              ${(w.exercises || []).filter(e => e.setsData.some(s => s.done)).map(e => {
+                const setsStr = e.setsData.filter(s => s.done).map(s => `${s.weight}kg×${s.reps}(RIR${s.rir})`).join(' / ');
+                return `<div class="history-detail-item"><strong style="color:var(--text);">${e.name}</strong> [${e.muscle}]: ${setsStr}</div>`;
+              }).join('')}
+            </div>
+          </details>
+        </div>
+      `).join('');
+    }
+
+    function deleteWorkout(id) {
+      openConfirmModal('删除训练记录', '删除后无法恢复，确定删除这条打卡记录吗？', () => {
+        appState.workouts = appState.workouts.filter(w => w.id !== id);
+        saveState();
+        renderHistoryList();
+        showToast('已删除训练记录', 'warn');
+      });
+    }
+
+    function copyMarkdownReport() {
+      const cutoff = new Date(Date.now() - 28 * 86400000);
+      const recent = appState.workouts.filter(w => new Date(w.date + 'T12:00:00') >= cutoff);
+      const weeks = Math.max(1, Math.min(4, Math.ceil(recent.length / 2)));
+
+      const muscleTotals = {};
+      MUSCLE_META.forEach(m => muscleTotals[m.name] = 0);
+      recent.forEach(w => (w.exercises || []).forEach(ex => {
+        const c = (ex.setsData || []).filter(s => s.done).length;
+        if (muscleTotals[ex.muscle] !== undefined) muscleTotals[ex.muscle] += c;
+      }));
+
+      const avgSleep = recent.length ? (recent.reduce((a, b) => a + (b.sleep || 7), 0) / recent.length).toFixed(1) : '暂无';
+      const avgFatigue = recent.length ? (recent.reduce((a, b) => a + (b.fatigue || 3), 0) / recent.length).toFixed(1) : '暂无';
+
+      let md = `# 自然健身 V2.1 近 4 周训练复盘报告\n`;
+      md += `生成日期：${getTodayStr()}｜近 28 天共打卡 ${recent.length} 次\n\n`;
+      md += `## 1. 恢复与身体状态\n`;
+      md += `- 平均睡眠：${avgSleep} h｜平均疲劳：${avgFatigue}/5\n`;
+      if (appState.reviews.length) {
+        const lr = appState.reviews[0];
+        md += `- 最新复盘 (${lr.date})：体重 ${lr.weight}kg｜腰围 ${lr.waist}cm｜局部恢复 ${lr.recovery}/5｜关节 ${lr.joints}｜判定：情况 ${lr.situation}\n`;
+        md += `- 调整决策：${lr.decision}\n`;
+      }
+      md += `\n## 2. 16 肌群均周直接组数（估算）\n`;
+      MUSCLE_META.forEach(m => {
+        const avg = (muscleTotals[m.name] / weeks).toFixed(1);
+        if (muscleTotals[m.name] > 0 || m.priority === '一级') {
+          md += `- ${m.name} (${m.priority})：均 ${avg} 组/周（共 ${muscleTotals[m.name]} 组）\n`;
+        }
+      });
+      md += `\n## 3. 核心三大项与特重点肩臂近期记录\n`;
+      if (!recent.length) {
+        md += `（近 28 天暂无打卡记录）\n`;
+      } else {
+        recent.slice(0, 8).forEach(w => {
+          md += `### ${w.date} ${w.dayTitle} (${w.totalSets}组 / ${w.totalVolumeKg}kg / 关节:${w.joints})\n`;
+          (w.exercises || []).forEach(ex => {
+            const done = (ex.setsData || []).filter(s => s.done);
+            if (!done.length) return;
+            if (ex.core || getMusclePriority(ex.muscle) === '一级') {
+              const str = done.map(s => `${s.weight}kg×${s.reps}(RIR${s.rir})`).join(' / ');
+              md += `- **${ex.name}** [${ex.muscle}]: ${str}\n`;
+            }
+          });
+          if (w.notes) md += `- 备注：${w.notes}\n`;
+        });
+      }
+      md += `\n---\n请根据以上近 4 周实测数据，帮我评估下周期是否需要针对 1–2 个肌群微调容量或配重。`;
+
+      const ta = document.createElement('textarea');
+      ta.value = md;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已复制 Markdown 复盘报告，可直接发给 AI！', 'success');
+      } catch (e) {
+        showToast('复制失败，请尝试导出 JSON', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportJSONBackup() {
+      const payload = {
+        app: 'NaturalGymV2.1',
+        exportedAt: new Date().toISOString(),
+        data: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `natural-gym-v2.1-backup-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 JSON 备份文件', 'success');
+    }
+
+    function importJSONBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.data || parsed;
+          if (!Array.isArray(imported.workouts)) throw new Error('Invalid format');
+          appState = { ...appState, ...imported };
+          ensureDraft(appState.activeDayKey);
+          saveState();
+          renderWorkoutTab();
+          renderHistoryList();
+          showToast(`恢复成功！共导入 ${appState.workouts.length} 条训练记录`, 'success');
+        } catch (err) {
+          showToast('备份文件格式不正确，导入失败', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmClearAllData() {
+      openConfirmModal('清空全部本地数据', '此操作将删除所有历史训练、复盘日志和草稿！建议先导出 JSON 备份。确定清空吗？', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        appState.workouts = [];
+        appState.reviews = [];
+        appState.drafts = {};
+        ensureDraft(appState.activeDayKey);
+        saveState();
+        renderWorkoutTab();
+        renderHistoryList();
+        showToast('已清空全部本地数据', 'warn');
+      });
+    }
+
+    // =========================================================================
+    // 10. BOOTSTRAP
+    // =========================================================================
+    loadState();
+    document.getElementById('workout-date').value = getTodayStr();
+    selectSituation(appState.selectedSituation || 'A');
+    renderWorkoutTab();
+    updateStorageIndicator();
+
+    // Register Service Worker safely for PWA offline support
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.warn('ServiceWorker registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
