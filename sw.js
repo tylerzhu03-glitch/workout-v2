@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ngym-v21-pwa-v2';
+const CACHE_NAME = 'ngym-v21-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
