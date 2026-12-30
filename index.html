@@ -280,6 +280,173 @@
     .badge-func { background: rgba(6, 182, 212, 0.16); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.45); }
     .badge-std-alt { background: var(--blue-bg); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
 
+    /* Pre-Workout Prep Card */
+    .prep-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+    .prep-card.ready {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+    .prep-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .prep-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .prep-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .prep-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .prep-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .prep-progress-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .prep-progress-badge.ready {
+      background: var(--emerald-bg);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: var(--emerald);
+    }
+    .prep-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .prep-card.open .prep-chevron {
+      transform: rotate(180deg);
+    }
+    .prep-body {
+      display: none;
+      padding: 0 12px 12px;
+      border-top: 1px solid rgba(39, 39, 46, 0.7);
+    }
+    .prep-card.open .prep-body {
+      display: block;
+    }
+    .prep-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .prep-item {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #0d0d11;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .prep-item.done {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .prep-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid #3f3f4a;
+      background: var(--card-elevated);
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.15s ease;
+    }
+    .prep-item.done .prep-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052e16;
+    }
+    .prep-item-content {
+      min-width: 0;
+      flex: 1;
+    }
+    .prep-item-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .prep-item-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .prep-item.done .prep-item-name {
+      color: #a7f3d0;
+    }
+    .prep-item-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .prep-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #22222a;
+      flex-wrap: wrap;
+    }
+    .stage-release { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .stage-breath { background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); }
+    .stage-posture { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+    .stage-ramp { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+
     /* Exercise Card */
     .ex-header {
       display: flex;
@@ -899,6 +1066,9 @@
         </div>
       </div>
 
+      <!-- Pre-Workout Preparation Collapsible Card (Not counted in formal sets/volume) -->
+      <div id="prep-card-container"></div>
+
       <!-- Exercise Cards List -->
       <div id="exercise-list"></div>
 
@@ -1479,6 +1649,73 @@
     }
 
     // =========================================================================
+    // 1.6 PRE-WORKOUT PREPARATION CHECKLISTS (NOT COUNTED IN FORMAL SETS/VOLUME)
+    // =========================================================================
+    const PREP_STAGE_CLASS = {
+      '松解': 'stage-release',
+      '神经呼吸': 'stage-breath',
+      '体态复位': 'stage-posture',
+      '渐进热身': 'stage-ramp'
+    };
+
+    const PREP_REG_D1 = [
+      { stage: '神经呼吸', title: '颈-眼-前庭（VOR）开机', desc: '微收下巴、舌轻贴上颚，眼盯拇指缓慢左右转头各 6–8 次，全程沉放松左肩（约 90 秒）' },
+      { stage: '神经呼吸', title: '升级版 90/90 踩墙呼吸', desc: '2组×4–5呼吸：左脚跟轻拉墙+夹砖，吐气 6–8 秒收左肋末轻提盆底，鼻吸把气顶向后背' },
+      { stage: '体态复位', title: '左侧卧胸椎向右打开', desc: '2组×6–8次：双膝夹砖锁死骨盆，呼气右臂向右后展开停 2 秒，改善胸廓左旋' },
+      { stage: '体态复位', title: '靠墙泡沫轴上滑', desc: '2组×8–10次：呼气收肋，右前臂多一分推墙感激活右侧前锯肌，左肩绝不耸起' },
+      { stage: '渐进热身', title: '上肢神经唤醒组', desc: '侧平举极轻1组找轨迹 → 卧推 20kg×8 / 30kg×5 / 40kg×2–3 → 下拉60%×6（压实手掌大鱼际、沉左肩）' }
+    ];
+
+    const PREP_REG_D2 = [
+      { stage: '松解', title: '小腿三头肌 & 足底筋膜滚压', desc: '每侧 30–45 秒：解开 D1 站姿提踵残留紧绷，释放 D2 深蹲踝背屈空间（微痛 4–5/10 即可）' },
+      { stage: '松解', title: '背阔肌 & 胸小肌松解（重点右侧）', desc: '每侧 30–45 秒：泡沫轴压腋后背阔肌 + 球压锁骨下胸小肌，解 D1 推拉紧绷、防背杠卡肩和右肩下坠' },
+      { stage: '松解', title: '左上斜方肌/肩胛提肌放松', desc: '30 秒：轻压左肩颈或吐气沉左肩微向右倾头，撤掉 D1 侧平举/划船的左侧耸肩代偿' },
+      { stage: '神经呼吸', title: 'VOR 开机 + 升级版 90/90 呼吸', desc: '先转头固视各 6 次，再做 2 组×4–5 次 90/90 呼吸（舌贴上颚、收左肋、提盆底、撑后背）' },
+      { stage: '体态复位', title: '右侧卧左髋内收后拉', desc: '2组×5次慢呼吸：左膝垫毛巾轻压并向后微缩股骨，打通左髋内旋与骨盆左回旋' },
+      { stage: '体态复位', title: '错步重心左移 + 缩足三点支撑', desc: '2组×6–8次：左脚踩实大脚趾球不离地、脚趾不抠地，右手前伸体会左臀外侧与左后侧承重' },
+      { stage: '体态复位', title: '左腿闭眼单腿站立', desc: '2组×15–20秒：阻断视觉作弊，重启左足底与左髋本体感觉后立刻上杠' },
+      { stage: '渐进热身', title: '下肢神经唤醒组', desc: '平底硬底鞋/防滑袜：深蹲 20kg×8 / 30kg×5 / 37.5–40kg×2 → 直腿硬拉 40kg×5 / 52.5kg×2' }
+    ];
+
+    const PREP_PLANS = {
+      REG_D1: PREP_REG_D1,
+      REG_D2: PREP_REG_D2,
+      H1_D1: [
+        ...PREP_REG_D1.slice(0, 4),
+        { stage: '渐进热身', title: '上肢推举神经唤醒组', desc: '侧平举极轻1组找轨迹 → 卧推 20kg×8 / 30kg×5 / 40kg×2–3 → 器械推举轻重1组（压实手掌大鱼际、沉左肩）' }
+      ],
+      H1_D2: [
+        { stage: '松解', title: '小腿三头肌 & 足底筋膜滚压', desc: '每侧 30–45 秒：解开小腿与足底残留紧绷，释放 D2 深蹲踝背屈空间（微痛 4–5/10 即可）' },
+        { stage: '松解', title: '胸小肌/前束 & 背阔肌松解（重点右侧）', desc: '每侧 30–45 秒：解 D1 推日胸小肌/前束紧绷并轻滚腋后背阔肌，防背杠卡肩和右肩下坠' },
+        { stage: '松解', title: '左上斜方肌/肩胛提肌放松', desc: '30 秒：解 D1 推日/侧平举的左上斜方紧绷，吐气沉左肩微向右倾头撤掉耸肩代偿' },
+        ...PREP_REG_D2.slice(3)
+      ],
+      H1_D3: [
+        { stage: '松解', title: '左侧髋屈肌/髂腰肌与臀腿轻滚压', desc: '30–45 秒/侧：解 D2 腿日牵拉残留，避免拉日腰椎代偿与骨盆前倾' },
+        { stage: '松解', title: '小腿/足底快速放松', desc: '每侧 30 秒：释放 D2 提踵与腿日下肢筋膜张力' },
+        { stage: '神经呼吸', title: 'VOR 开机 + 升级版 90/90 呼吸', desc: '左右转头固视各 6 次 → 2 组×4–5 次 90/90 呼吸（舌贴上颚、收左肋、提盆底、撑后背）' },
+        { stage: '体态复位', title: '左侧卧胸椎向右打开', desc: '2组×6–8次：双膝夹砖锁死骨盆，呼气右臂向右后展开停 2 秒，改善胸廓左旋' },
+        { stage: '体态复位', title: '靠墙泡沫轴上滑', desc: '2组×8–10次：呼气收肋，右前臂多一分推墙感激活右侧前锯肌，左肩绝不耸起' },
+        { stage: '渐进热身', title: '下拉/划船神经唤醒组', desc: '下拉 / 划船 50%–60%×6–8，先沉左肩降肩胛再拉动，找背阔与上背发力感' }
+      ],
+      H2_UA: PREP_REG_D1,
+      H2_LA: PREP_REG_D2,
+      H2_UB: [
+        { stage: '松解', title: '臀腿/左髋屈肌按需轻滚', desc: '30 秒/侧：休一天后按需释放下A残留紧绷，保持骨盆中立位' },
+        { stage: '神经呼吸', title: 'VOR 开机 + 升级版 90/90 呼吸', desc: '左右转头固视各 6 次 → 2 组×4–5 次 90/90 呼吸（舌贴上颚、收左肋、提盆底、撑后背）' },
+        { stage: '体态复位', title: '左侧卧胸椎向右打开', desc: '2组×6–8次：双膝夹砖锁死骨盆，呼气右臂向右后展开停 2 秒，改善胸廓左旋' },
+        { stage: '体态复位', title: '靠墙泡沫轴上滑', desc: '2组×8–10次：呼气收肋，右前臂多一分推墙感激活右侧前锯肌，左肩绝不耸起' },
+        { stage: '渐进热身', title: '上肢复合轻重唤醒组', desc: '上斜推胸 / 下拉 / 划船轻重 2–3 组渐进找发力轨迹（压实手掌大鱼际、沉左肩）' }
+      ],
+      H2_LB: [
+        { stage: '松解', title: '小腿三头肌 & 足底筋膜滚压', desc: '每侧 30–45 秒：解开上B提踵与小腿残留紧绷，释放下B下肢踝背屈空间（微痛 4–5/10 即可）' },
+        { stage: '松解', title: '背阔肌 & 胸小肌松解（重点右侧）', desc: '每侧 30–45 秒：解上B胸背推拉残留紧绷，泡沫轴压腋后背阔 + 球压胸小肌，防卡肩与右肩下坠' },
+        { stage: '松解', title: '左上斜方肌/肩胛提肌放松', desc: '30 秒：轻压左肩颈或吐气沉左肩微向右倾头，撤掉上B划船/拉类残留耸肩代偿' },
+        ...PREP_REG_D2.slice(3)
+      ]
+    };
+
+    // =========================================================================
     // 2. STATE & LOCALSTORAGE PERSISTENCE
     // =========================================================================
     let appState = {
@@ -1488,9 +1725,11 @@
       volumeWindow: 'week', // 'week' or '7d'
       selectedSituation: 'A',
       chartVisible: { bench: true, squat: true, sldl: true },
-      drafts: {},      // keyed by dayKey -> array of exercise draft states
-      workouts: [],    // saved workout sessions
-      reviews: []      // saved 4-week cycle reviews
+      drafts: {},       // keyed by dayKey -> array of exercise draft states
+      prepDrafts: {},   // optional: keyed by dayKey -> array of booleans (NOT counted in formal sets)
+      prepExpanded: {}, // optional: keyed by dayKey -> boolean
+      workouts: [],     // saved workout sessions
+      reviews: []       // saved 4-week cycle reviews
     };
 
     function getTodayStr() {
@@ -1529,6 +1768,17 @@
       return [];
     }
 
+    function ensurePrepDraft(dayKey) {
+      if (!appState.prepDrafts || typeof appState.prepDrafts !== 'object') appState.prepDrafts = {};
+      if (!appState.prepExpanded || typeof appState.prepExpanded !== 'object') appState.prepExpanded = {};
+      const plan = PREP_PLANS[dayKey] || [];
+      const cur = appState.prepDrafts[dayKey];
+      if (!Array.isArray(cur) || cur.length !== plan.length) {
+        appState.prepDrafts[dayKey] = Array.from({ length: plan.length }, (_, i) => !!(Array.isArray(cur) && cur[i]));
+      }
+      return appState.prepDrafts[dayKey];
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1537,6 +1787,8 @@
           appState = {
             ...appState,
             ...parsed,
+            prepDrafts: (parsed && typeof parsed.prepDrafts === 'object' && parsed.prepDrafts) ? parsed.prepDrafts : {},
+            prepExpanded: (parsed && typeof parsed.prepExpanded === 'object' && parsed.prepExpanded) ? parsed.prepExpanded : {},
             chartVisible: { bench: true, squat: true, sldl: true, ...(parsed.chartVisible || {}) }
           };
         }
@@ -1544,6 +1796,7 @@
         console.error('Failed to load state:', e);
       }
       ensureDraft(appState.activeDayKey);
+      ensurePrepDraft(appState.activeDayKey);
     }
 
     function saveState() {
@@ -1709,6 +1962,8 @@
       const dayObj = mode.days.find(d => d.key === appState.activeDayKey) || mode.days[0];
       document.getElementById('active-day-title').textContent = dayObj.title;
 
+      renderPrepCard(dayObj.key);
+
       const draft = ensureDraft(dayObj.key);
       let doneSets = 0, totalSets = 0, totalVolKg = 0;
 
@@ -1814,6 +2069,105 @@
 
       document.getElementById('live-sets-badge').textContent = `${doneSets}/${totalSets}`;
       document.getElementById('finish-summary-text').textContent = `已打卡 ${doneSets} 组 · 总容量 ${Math.round(totalVolKg)} kg`;
+    }
+
+    function renderPrepCard(dayKey) {
+      const wrap = document.getElementById('prep-card-container');
+      if (!wrap) return;
+      const plan = PREP_PLANS[dayKey] || [];
+      if (!plan.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      const checks = ensurePrepDraft(dayKey);
+      const doneCount = checks.filter(Boolean).length;
+      const totalCount = plan.length;
+      const isReady = doneCount === totalCount && totalCount > 0;
+      const isOpen = appState.prepExpanded[dayKey] !== false;
+
+      wrap.innerHTML = `
+        <div class="prep-card ${isOpen ? 'open' : ''} ${isReady ? 'ready' : ''}" id="prep-card">
+          <button type="button" class="prep-header" id="prep-toggle-btn" onclick="togglePrepCard()" aria-expanded="${isOpen ? 'true' : 'false'}">
+            <div class="prep-title-wrap">
+              <div class="prep-title">
+                <span>练前准备｜松解·呼吸·体态·热身</span>
+              </div>
+              <div class="prep-sub">共 ${totalCount} 项 · 不计入正式工作组与容量统计</div>
+            </div>
+            <div class="prep-right">
+              <span class="prep-progress-badge ${isReady ? 'ready' : ''}" id="prep-progress-badge">${isReady ? '已就绪' : `${doneCount}/${totalCount}`}</span>
+              <svg class="prep-chevron" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+          </button>
+          <div class="prep-body" id="prep-body">
+            <div class="prep-list">
+              ${plan.map((item, idx) => {
+                const checked = !!checks[idx];
+                const stageCls = PREP_STAGE_CLASS[item.stage] || 'badge-p2';
+                return `
+                  <button type="button" class="prep-item ${checked ? 'done' : ''}" onclick="togglePrepItem(${idx})">
+                    <span class="prep-check" aria-hidden="true">
+                      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                    <span class="prep-item-content">
+                      <span class="prep-item-head">
+                        <span class="badge ${stageCls}">${item.stage}</span>
+                        <span class="prep-item-name">${item.title}</span>
+                      </span>
+                      <span class="prep-item-desc">${item.desc}</span>
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="prep-footer">
+              <span style="font-size:11px;color:var(--text-dim);">${isReady ? '✓ 全部完成，状态已就绪' : `已完成 ${doneCount}/${totalCount} 项`}</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-mini" onclick="resetPrepDraft()">重置准备</button>
+                ${isReady ? '<button type="button" class="btn-mini" style="background:var(--emerald-bg);border-color:var(--emerald);color:var(--emerald);" onclick="collapsePrepCard()">一键收起 ▴</button>' : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePrepCard() {
+      const dayKey = appState.activeDayKey;
+      ensurePrepDraft(dayKey);
+      appState.prepExpanded[dayKey] = appState.prepExpanded[dayKey] === false ? true : false;
+      saveState();
+      renderPrepCard(dayKey);
+    }
+
+    function collapsePrepCard() {
+      const dayKey = appState.activeDayKey;
+      ensurePrepDraft(dayKey);
+      appState.prepExpanded[dayKey] = false;
+      saveState();
+      renderPrepCard(dayKey);
+    }
+
+    function togglePrepItem(idx) {
+      const dayKey = appState.activeDayKey;
+      const checks = ensurePrepDraft(dayKey);
+      if (idx < 0 || idx >= checks.length) return;
+      checks[idx] = !checks[idx];
+      saveState();
+      renderPrepCard(dayKey);
+      const done = checks.filter(Boolean).length;
+      if (checks[idx] && done === checks.length) {
+        showToast('✓ 练前准备已全部就绪，可点击一键收起！', 'success');
+      }
+    }
+
+    function resetPrepDraft() {
+      const dayKey = appState.activeDayKey;
+      const plan = PREP_PLANS[dayKey] || [];
+      appState.prepDrafts[dayKey] = Array.from({ length: plan.length }, () => false);
+      saveState();
+      renderPrepCard(dayKey);
+      showToast('已重置当前训练日练前准备', 'warn');
     }
 
     function updateSetVal(exIdx, sIdx, field, val) {
@@ -1935,10 +2289,12 @@
     }
 
     function confirmResetDraft() {
-      openConfirmModal('重置当前训练日草稿', '将清空当前页面的所有已填重量、次数和勾选状态，不影响已保存的历史记录。', () => {
+      openConfirmModal('重置当前训练日草稿', '将清空当前页面的所有已填重量、次数、勾选状态及练前准备进度，不影响已保存的历史记录。', () => {
         const mode = MODES[appState.activeMode];
         const dayObj = mode.days.find(d => d.key === appState.activeDayKey);
         appState.drafts[appState.activeDayKey] = buildDraftForDay(dayObj);
+        const prepPlan = PREP_PLANS[appState.activeDayKey] || [];
+        appState.prepDrafts[appState.activeDayKey] = Array.from({ length: prepPlan.length }, () => false);
         saveState();
         renderWorkoutTab();
         showToast('已重置当前草稿', 'warn');
@@ -1963,6 +2319,10 @@
         return;
       }
 
+      const prepPlan = PREP_PLANS[dayObj.key] || [];
+      const prepChecks = ensurePrepDraft(dayObj.key);
+      const prepDone = prepChecks.filter(Boolean).length;
+
       const record = {
         id: 'w_' + Date.now(),
         date: document.getElementById('workout-date').value || getTodayStr(),
@@ -1976,6 +2336,7 @@
         fatigue: parseInt(document.getElementById('sess-fatigue').value, 10) || 3,
         joints: document.getElementById('sess-joints').value || '无',
         notes: document.getElementById('sess-notes').value.trim(),
+        ...(prepDone > 0 ? { prep: { done: prepDone, total: prepPlan.length } } : {}),
         createdAt: Date.now(),
         exercises: draft.map(ex => {
           const activeVar = getActiveVariant(ex);
@@ -1998,8 +2359,10 @@
 
       appState.workouts.unshift(record);
       appState.workouts.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-      // Reset draft checkmarks but keep weights for next time convenience
+      // Reset draft checkmarks and pre-workout prep checks, keep weights for next time convenience
       draft.forEach(ex => ex.setsData.forEach(s => { s.done = false; }));
+      appState.prepDrafts[dayObj.key] = Array.from({ length: prepPlan.length }, () => false);
+      appState.prepExpanded[dayObj.key] = true;
       document.getElementById('sess-notes').value = '';
 
       saveState();
@@ -2418,6 +2781,18 @@
       }
       md += `\n---\n请根据以上近 4 周实测数据，帮我评估下周期是否需要针对 1–2 个肌群微调容量或配重。`;
 
+      // Append brief pre-workout prep completion note if checked today (live draft or today's saved workout)
+      const todayStr = getTodayStr();
+      const activePlan = PREP_PLANS[appState.activeDayKey] || [];
+      const activeChecks = ensurePrepDraft(appState.activeDayKey);
+      const livePrepDone = activeChecks.filter(Boolean).length;
+      const todaySavedPrep = appState.workouts.find(w => w.date === todayStr && w.prep && w.prep.done > 0);
+      if (livePrepDone > 0 && activePlan.length > 0) {
+        md += `\n\n练前准备完成率：${livePrepDone}/${activePlan.length}`;
+      } else if (todaySavedPrep) {
+        md += `\n\n练前准备完成率：${todaySavedPrep.prep.done}/${todaySavedPrep.prep.total}`;
+      }
+
       const fallbackCopy = () => {
         const ta = document.createElement('textarea');
         ta.value = md;
@@ -2501,7 +2876,10 @@
         appState.workouts = [];
         appState.reviews = [];
         appState.drafts = {};
+        appState.prepDrafts = {};
+        appState.prepExpanded = {};
         ensureDraft(appState.activeDayKey);
+        ensurePrepDraft(appState.activeDayKey);
         saveState();
         renderWorkoutTab();
         renderHistoryList();
