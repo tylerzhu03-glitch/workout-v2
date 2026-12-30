@@ -35,6 +35,8 @@
       --radius-sm: 10px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
     }
 
     * {
@@ -82,7 +84,7 @@
     .header-inner {
       max-width: 720px;
       margin: 0 auto;
-      padding: 10px 14px;
+      padding: 10px max(14px, var(--safe-right)) 10px max(14px, var(--safe-left));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -123,7 +125,7 @@
     .main-container {
       max-width: 720px;
       margin: 0 auto;
-      padding: 12px 12px calc(92px + var(--safe-bottom));
+      padding: 12px max(12px, var(--safe-right)) calc(140px + var(--safe-bottom)) max(12px, var(--safe-left));
     }
 
     .tab-section {
@@ -1319,12 +1321,30 @@
       closeConfirmModal();
     });
 
-    // Zero-dependency Web Audio API Beep
-    function playTimerBeep() {
+    // Zero-dependency Web Audio API Beep (with user-gesture unlock for iOS/mobile)
+    let sharedAudioCtx = null;
+    function unlockAudioContext() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') {
+          const p = sharedAudioCtx.resume();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+    ['pointerdown', 'touchstart', 'click'].forEach(evt => {
+      window.addEventListener(evt, unlockAudioContext, { once: true, passive: true });
+    });
+
+    function playTimerBeep() {
+      try {
+        const ctx = unlockAudioContext();
+        if (!ctx) return;
         const playTone = (freq, start, dur) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -1648,6 +1668,7 @@
     let timerSec = 0;
 
     function startRestTimer(seconds, label) {
+      unlockAudioContext();
       clearInterval(timerId);
       timerSec = seconds;
       document.getElementById('timer-label').textContent = label;
@@ -2047,19 +2068,42 @@
       }
       md += `\n---\n请根据以上近 4 周实测数据，帮我评估下周期是否需要针对 1–2 个肌群微调容量或配重。`;
 
-      const ta = document.createElement('textarea');
-      ta.value = md;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('已复制 Markdown 复盘报告，可直接发给 AI！', 'success');
-      } catch (e) {
-        showToast('复制失败，请尝试导出 JSON', 'error');
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = md;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        ta.style.fontSize = '16px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          ta.setSelectionRange(0, md.length);
+        } catch (e) { /* ignore */ }
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast('已复制 Markdown 复盘报告，可直接发给 AI！', 'success');
+        } else {
+          showToast('复制受限，请尝试导出 JSON', 'error');
+        }
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+        navigator.clipboard.writeText(md)
+          .then(() => showToast('已复制 Markdown 复盘报告，可直接发给 AI！', 'success'))
+          .catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
       }
-      document.body.removeChild(ta);
     }
 
     function exportJSONBackup() {
@@ -2127,7 +2171,7 @@
     // Register Service Worker safely for PWA offline support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(err => {
           console.warn('ServiceWorker registration failed:', err);
         });
       });
