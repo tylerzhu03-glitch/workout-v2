@@ -161,10 +161,10 @@
       margin: 0 0 12px 0;
     }
 
-    /* Mode Switcher */
+    /* Mode Switcher (2x2 mobile grid for 4 modes, 4-col on wider screens) */
     .mode-switcher {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
       background: var(--card);
       border: 1px solid var(--border);
@@ -172,11 +172,14 @@
       padding: 5px;
       margin-bottom: 10px;
     }
+    @media (min-width: 560px) {
+      .mode-switcher { grid-template-columns: repeat(4, 1fr); }
+    }
     .mode-btn {
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 8px 4px;
+      padding: 8px 6px;
       border-radius: 10px;
       cursor: pointer;
       text-align: center;
@@ -197,9 +200,75 @@
       background: var(--emerald);
       color: #052e16;
     }
+    .mode-btn.active-split {
+      background: #14b8a6;
+      color: #042f2e;
+    }
     .mode-btn.active-holiday {
       background: var(--blue);
       color: #ffffff;
+    }
+
+    /* Hip Posture Patch Toggle Bar (SPLIT2 only) */
+    .patch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+    .patch-bar.enabled {
+      border-color: rgba(20, 184, 166, 0.55);
+      background: rgba(20, 184, 166, 0.08);
+    }
+    .patch-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .patch-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .patch-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .switch-btn {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #27272e;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, border-color 0.18s ease;
+      padding: 0;
+    }
+    .switch-btn::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e4e4e7;
+      transition: transform 0.18s ease;
+    }
+    .switch-btn.on {
+      background: #14b8a6;
+      border-color: #14b8a6;
+    }
+    .switch-btn.on::after {
+      transform: translateX(20px);
+      background: #042f2e;
     }
 
     /* Day Pills */
@@ -231,6 +300,11 @@
       background: var(--emerald-bg);
       border-color: var(--emerald);
       color: var(--emerald);
+    }
+    .day-pill.active-split {
+      background: rgba(20, 184, 166, 0.15);
+      border-color: #14b8a6;
+      color: #5eead4;
     }
     .day-pill.active-holiday {
       background: var(--blue-bg);
@@ -447,6 +521,7 @@
     .stage-breath { background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); }
     .stage-lower { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
     .stage-upper { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+    .stage-scap { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }
     .stage-ramp { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
 
     /* Global Anti-Rebound Compact Bar */
@@ -1105,11 +1180,15 @@
 
     <!-- ==================== TAB 1: 今日打卡 ==================== -->
     <section id="tab-workout" class="tab-section active">
-      <!-- 3 Training Modes Switcher -->
+      <!-- 4 Training Modes Switcher -->
       <div class="mode-switcher">
         <button class="mode-btn" id="mode-btn-REG" onclick="switchMode('REG')">
           <span class="m-title">常规双休</span>
-          <span class="m-sub">46组 · 2练</span>
+          <span class="m-sub">46组 · 单练</span>
+        </button>
+        <button class="mode-btn" id="mode-btn-SPLIT2" onclick="switchMode('SPLIT2')">
+          <span class="m-title">双休·一日两练</span>
+          <span class="m-sub" id="mode-sub-SPLIT2">46组 · 4场</span>
         </button>
         <button class="mode-btn" id="mode-btn-H1" onclick="switchMode('H1')">
           <span class="m-title">3天小长假 H1</span>
@@ -1123,6 +1202,9 @@
 
       <!-- Day Pills -->
       <div id="day-pills" class="day-pills"></div>
+
+      <!-- Optional Hip Posture Patch Switch (SPLIT2 Mode Only) -->
+      <div id="hip-patch-bar"></div>
 
       <!-- Live Progress Strip -->
       <div class="card">
@@ -1445,6 +1527,58 @@
           }
         ]
       },
+      SPLIT2: {
+        key: 'SPLIT2',
+        name: '双休·一日两练',
+        totalTarget: 46,
+        isSplit: true,
+        isHoliday: false,
+        days: [
+          {
+            key: 'SPLIT2_D1_AM', label: 'D1 上午(胸背)', title: '一日两练 D1 上午｜胸背主项 (10组)',
+            exercises: [
+              { id: 's2_1_1', name: '平板杠铃卧推', core: true, defaultWeight: 45, muscle: '胸肌', sets: 3, repMin: 6, repMax: 10, rir: '1-2', rest: 165, length: '偏拉长-中段', alt: '史密斯平板卧推 / 哑铃卧推' },
+              { id: 's2_1_2', name: '中握高位下拉', muscle: '背阔肌', sets: 3, repMin: 8, repMax: 12, rir: '1-2', rest: 135, length: '偏拉长-中段', alt: '固定器械单臂下拉' },
+              { id: 's2_1_3', name: '上斜固定器械推胸', muscle: '胸肌', sets: 2, repMin: 8, repMax: 12, rir: '1(末0-1)', rest: 120, length: '偏拉长-中段', alt: '上斜哑铃卧推' },
+              { id: 's2_1_4', name: '胸托器械宽握划船', muscle: '上背肌群', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏中段-缩短', alt: '坐姿绳索宽握划船' },
+            ]
+          },
+          {
+            key: 'SPLIT2_D1_PM', label: 'D1 下午(肩臂A)', title: '一日两练 D1 下午｜肩臂A + 小腿腹肌 (13组)',
+            exercises: [
+              { id: 's2_2_1', name: '绳索单臂侧平举', muscle: '三角肌中束', sets: 3, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长-中段', alt: '固定器械侧平举' },
+              { id: 's2_2_2', name: '绳索面拉', muscle: '三角肌后束', sets: 2, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏缩短位', alt: '绳索单臂交叉后束飞鸟' },
+              { id: 's2_2_3', name: '绳索下压', muscle: '肱三头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏中段-缩短', alt: '器械坐姿臂屈伸下压' },
+              { id: 's2_2_4', name: '牧师凳器械弯举', muscle: '肱二头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长-中段', alt: '牧师凳曲杆弯举' },
+              { id: 's2_2_5', name: '站姿器械提踵', muscle: '小腿', sets: 2, repMin: 10, repMax: 15, rir: '0-1', rest: 75, length: '偏拉长位', alt: '史密斯垫片站姿提踵' },
+              { id: 's2_2_6', name: '绳索跪姿卷腹', muscle: '腹肌', sets: 2, repMin: 10, repMax: 15, rir: '0-1', rest: 60, length: '偏拉长-中段', alt: '固定器械坐姿卷腹' },
+            ]
+          },
+          {
+            key: 'SPLIT2_D2_AM', label: 'D2 上午(下肢)', title: '一日两练 D2 上午｜下肢主项',
+            exercises: [
+              { id: 's2_3_1', name: '杠铃高杠深蹲', core: true, defaultWeight: 42.5, muscle: '股四头肌', sets: 3, repMin: 6, repMax: 10, rir: '1-2', rest: 180, length: '偏拉长位', alt: '哈克深蹲机 / 史密斯深蹲' },
+              { id: 's2_3_2', name: '杠铃直腿硬拉', core: true, defaultWeight: 60, muscle: '腘绳肌', sets: 2, repMin: 6, repMax: 10, rir: '1-2', rest: 180, length: '偏拉长位', alt: '哑铃罗马尼亚硬拉' },
+              { id: 's2_3_3', name: '坐姿腿屈伸', muscle: '股四头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 90, length: '偏缩短-中段', alt: '单腿坐姿腿屈伸' },
+              { id: 's2_3_4', name: '坐姿腿弯举', muscle: '腘绳肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 90, length: '偏拉长位', alt: '俯卧腿弯举' },
+              { id: 's2_3_5', name: '坐姿髋内收机', muscle: '大腿内收肌', sets: 2, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 60, length: '偏拉长-中段', alt: '哥本哈根内收', isHipPatch: true },
+              { id: 's2_3_6', name: '坐姿髋外展机', muscle: '臀中/小肌', sets: 2, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 60, length: '偏缩短位', alt: '绳索侧踢腿', isHipPatch: true },
+            ]
+          },
+          {
+            key: 'SPLIT2_D2_PM', label: 'D2 下午(肩臂B)', title: '一日两练 D2 下午｜肩臂B + 小腿腹肌 (14组)',
+            exercises: [
+              { id: 's2_4_1', name: '坐姿固定器械推举', muscle: '三角肌前束', sets: 2, repMin: 8, repMax: 12, rir: '1-2', rest: 120, length: '偏拉长-中段', alt: '坐姿哑铃推举(75°)' },
+              { id: 's2_4_2', name: '哑铃或器械侧平举', muscle: '三角肌中束', sets: 2, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏缩短-中段', alt: '绳索身后拉侧平举' },
+              { id: 's2_4_3', name: '反向蝴蝶机飞鸟', muscle: '三角肌后束', sets: 2, repMin: 12, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏中段-拉长', alt: '俯身胸托哑铃后束飞鸟' },
+              { id: 's2_4_4', name: '过顶绳索臂屈伸', muscle: '肱三头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长位', alt: '仰卧曲杆臂屈伸' },
+              { id: 's2_4_5', name: '背身绳索弯举', muscle: '肱二头肌', sets: 2, repMin: 10, repMax: 15, rir: '1(末0-1)', rest: 75, length: '偏拉长位', alt: '上斜哑铃弯举(45°)' },
+              { id: 's2_4_6', name: '腿举机提踵', muscle: '小腿', sets: 2, repMin: 10, repMax: 15, rir: '0-1', rest: 75, length: '偏拉长位', alt: '坐姿器械提踵' },
+              { id: 's2_4_7', name: '悬垂举腿', muscle: '腹肌', sets: 2, repMin: 10, repMax: 15, rir: '0-1', rest: 60, length: '偏中段-缩短', alt: '器械卷腹' },
+            ]
+          }
+        ]
+      },
       H1: {
         key: 'H1',
         name: '3天小长假 H1',
@@ -1654,22 +1788,62 @@
         length: '等长高张力',
         resistance: '恒定重力',
         recovery: '中等'
+      },
+      suitcaseKbWalk: {
+        name: '单手提箱走 + 右手倒立壶铃举走',
+        functional: true,
+        tag: '功能向',
+        repMin: 25,
+        repMax: 30,
+        rangeText: '25–30米/组',
+        unit: '米',
+        rir: '1–2',
+        length: '等长抗侧屈 + 肩胛上回旋',
+        resistance: '恒定重力',
+        recovery: '中等',
+        note: '右手倒立举壶铃强右前锯/右肩稳定，拎重抗侧屈强左腰腹与左臀中'
+      },
+      halfKneelingChop: {
+        name: '半跪姿绳索斜向砍劈 / 提拉',
+        functional: true,
+        tag: '功能向',
+        repMin: 10,
+        repMax: 12,
+        rangeText: '10–12次/侧',
+        rir: '1–2',
+        length: '对角线螺旋抗旋',
+        resistance: '相对恒定（估计）',
+        recovery: '较低–中等',
+        note: '左膝跪地右脚在前，打通左髋-躯干-右肩对角线螺旋链'
+      },
+      ribPullover: {
+        name: '呼气收肋仰卧直臂拉举（Pullover）',
+        functional: true,
+        tag: '功能向',
+        repMin: 10,
+        repMax: 12,
+        rangeText: '10–12次',
+        rir: '1–2',
+        length: '偏拉长位',
+        resistance: '偏下降（估计）',
+        recovery: '较低–中等',
+        note: '先吐气锁住前下肋不顶腰，拉长前锯/背阔并打开胸椎空间'
       }
     };
 
-    // Map canonical default exercise names (across REG / H1 / H2) to functional alternatives
+    // Map canonical default exercise names (across REG / SPLIT2 / H1 / H2) to functional alternatives
     const FUNCTIONAL_ALTS_BY_BASE = {
-      '中握高位下拉': [FUNCTIONAL_PRESETS.pullup],
-      '单臂绳索下拉': [FUNCTIONAL_PRESETS.pullup],
-      '上斜固定器械推胸': [FUNCTIONAL_PRESETS.dips],
+      '中握高位下拉': [FUNCTIONAL_PRESETS.pullup, FUNCTIONAL_PRESETS.ribPullover],
+      '单臂绳索下拉': [FUNCTIONAL_PRESETS.pullup, FUNCTIONAL_PRESETS.ribPullover],
+      '上斜固定器械推胸': [FUNCTIONAL_PRESETS.dips, FUNCTIONAL_PRESETS.ribPullover],
       '胸托器械宽握划船': [FUNCTIONAL_PRESETS.staggeredRow],
       '坐姿绳索宽握划船': [FUNCTIONAL_PRESETS.staggeredRow],
       '坐姿固定器械推举': [FUNCTIONAL_PRESETS.landminePress],
       '坐姿腿屈伸': [FUNCTIONAL_PRESETS.bss],
       '哈克深蹲机': [FUNCTIONAL_PRESETS.bss],
       '杠铃直腿硬拉': [FUNCTIONAL_PRESETS.bStanceRdl],
-      '绳索跪姿卷腹': [FUNCTIONAL_PRESETS.abWheel, FUNCTIONAL_PRESETS.farmersWalk],
-      '悬垂举腿': [FUNCTIONAL_PRESETS.farmersWalk]
+      '绳索跪姿卷腹': [FUNCTIONAL_PRESETS.abWheel, FUNCTIONAL_PRESETS.farmersWalk, FUNCTIONAL_PRESETS.suitcaseKbWalk, FUNCTIONAL_PRESETS.halfKneelingChop],
+      '悬垂举腿': [FUNCTIONAL_PRESETS.farmersWalk, FUNCTIONAL_PRESETS.suitcaseKbWalk, FUNCTIONAL_PRESETS.halfKneelingChop]
     };
 
     function getExerciseVariants(ex) {
@@ -1734,6 +1908,7 @@
       '神经呼吸': 'stage-breath',
       '下肢加强': 'stage-lower',
       '上肢加强': 'stage-upper',
+      '肩胛唤醒': 'stage-scap',
       '渐进热身': 'stage-ramp'
     };
 
@@ -1741,47 +1916,47 @@
     const PREP_CORE_6 = [
       {
         stage: '神经呼吸',
-        title: 'VOR 固视转头 + 颈颌复位',
-        desc: '微收下巴、舌轻贴上颚不咬牙，眼盯拇指缓慢左右转头各 6–8 次，全程沉左肩'
+        title: 'VOR 固视转头 + 偏左婴儿式',
+        desc: '微收下巴、舌贴上颚、眼盯拇指左右慢转各 6–8 次，沉左肩；再做偏左婴儿式（双手略向左前跨拉松右背阔，深呼撑开后背 4–5 次）'
       },
       {
         stage: '神经呼吸',
-        title: '加强版 90/90 踩墙呼吸',
-        desc: '2组×4–5呼吸：左脚跟拉墙 + 两膝 60–70% 力度等长夹砖 5 秒 + 吐气 6–8 秒收左肋末提盆底 + 鼻吸撑后背（强左腘/左内收/左腹内斜/盆底）'
+        title: '升级版 90/90 踩墙盆底吹气球',
+        desc: '2组×4–5呼吸：两膝 60–70% 等长夹砖 5 秒 + 左脚跟拉墙 + 吐气收左肋末轻提盆底，不鼓腮不耸左肩'
       },
       {
         stage: '下肢加强',
         title: '内踝夹球提踵 + 左腿闭眼站',
-        desc: '夹球提踵 2×10–12（大脚趾球垂直顶起、脚趾不抠地）+ 左腿闭眼单腿站 15–20 秒（强足底内在肌/胫骨后肌/本体感觉）'
+        desc: '内踝夹球提踵 2×10–12（大脚趾球垂直顶起）+ 左腿闭眼单腿站 15–20 秒'
       },
       {
         stage: '下肢加强',
-        title: '错步重心左移 / 靠墙推墙',
-        desc: '左脚踩实大脚趾球、右手前伸坐向左髋，左支撑 2×8 次（或顶墙 15 秒），右补 1 组（强左臀中/左内收/右臀大）'
+        title: '错步重心左移',
+        desc: '2×8/左、1×8/右：用左大脚趾球踩穿地板，右手前伸坐向左髋'
       },
       {
         stage: '上肢加强',
-        title: '胸椎右开 + 轻阻力抗旋推（Pallof）',
-        desc: '左侧卧夹砖胸椎右开 6–8 次 + 吐气收左肋向前推抗旋转 1–2×8 次/侧（强胸廓右旋与右腹外斜）'
+        title: '左侧卧胸椎右开 + 轻阻力抗旋推（Pallof）',
+        desc: '左侧卧夹砖胸椎右开 6–8 次 + 轻阻力抗旋推（Pallof）1–2×8/侧'
       },
       {
         stage: '上肢加强',
         title: '弹力带靠墙上滑 + Y-W 沉肩拉',
-        desc: '手腕套轻弹力带外撑上滑 2×8–10（右前臂多推强右前锯/右外旋）+ Y-W 沉肩拉 2×8–10（左侧压稳左下斜方、右侧收中下斜方）'
+        desc: '手腕套轻弹力带靠墙泡沫轴上滑 2×8–10（把泡沫轴压进墙里向上推，右臂多推、左肩松沉）+ 弹力带 Y-W 沉肩拉 2×8–10'
       }
     ];
 
     const PREP_UPPER_D1 = [
       {
         stage: '松解',
-        title: '久坐代偿轻松解',
-        desc: '30 秒/处：左上斜方/肩颈 + 右胸小肌与背阔肌轻滚/轻压，配合慢呼气撤掉日常紧绷'
+        title: '左上斜方 & 右胸小肌轻松解',
+        desc: '30 秒/处：轻压左上斜方/肩颈与右胸小肌，配合慢呼气撤掉日常紧绷'
       },
       ...PREP_CORE_6,
       {
         stage: '渐进热身',
         title: '上肢神经唤醒组',
-        desc: '侧平举极轻 1 组 → 卧推 20×8 / 30×5 / 40×2–3 → 下拉 60%×6（压实大鱼际、沉左肩）'
+        desc: '卧推 20×8 / 30×5 / 40×2–3 + 下拉 60%×6（压实大鱼际、沉左肩）'
       }
     ];
 
@@ -1789,24 +1964,46 @@
       {
         stage: '松解',
         title: '小腿三头肌 & 足底筋膜滚压',
-        desc: '30–45 秒/侧：解开 D1 提踵紧绷，释放深蹲踝背屈空间（微痛 4–5/10 即可）'
+        desc: '30–45 秒/处：滚压小腿与足底，解周六残留紧张、释放深蹲踝背屈空间'
       },
       {
         stage: '松解',
         title: '右背阔/胸小肌 & 左上斜方松解',
-        desc: '30–45 秒/侧：解开 D1 推拉紧绷，防背杠卡肩、右肩下坠与左肩耸起'
+        desc: '30–45 秒/处：解周六残留紧张，防背杠卡肩、右肩下坠与左肩耸起'
       },
       ...PREP_CORE_6,
       {
         stage: '渐进热身',
         title: '下肢神经唤醒组',
-        desc: '平底硬底鞋/防滑袜：深蹲 20×8 / 30×5 / 37.5–40×2 → 直腿硬拉 40×5 / 52.5×2'
+        desc: '深蹲 20×8 / 30×5 / 37.5–40×2 + 直腿硬拉 40×5 / 52.5×2（平底硬底鞋/防滑袜）'
+      }
+    ];
+
+    const PREP_PM_REBOOT = [
+      {
+        stage: '神经呼吸',
+        title: '1 组 90/90 盆底吹气球',
+        desc: '4–5 呼吸：收左肋、撤掉上午场残留张力（不鼓腮不耸左肩）'
+      },
+      {
+        stage: '肩胛唤醒',
+        title: '弹力带沉左肩/外旋唤醒',
+        desc: '1×10 次：确认左肩不耸、右肩坐稳'
+      },
+      {
+        stage: '渐进热身',
+        title: '首个肩部动作极轻配重找轨道',
+        desc: '1 组×10 次找轨道（提示：尽量 18:00 前结束保护夜间睡眠）'
       }
     ];
 
     const PREP_PLANS = {
       REG_D1: PREP_UPPER_D1,
       REG_D2: PREP_LOWER_AFTER_UPPER,
+      SPLIT2_D1_AM: PREP_UPPER_D1,
+      SPLIT2_D1_PM: PREP_PM_REBOOT,
+      SPLIT2_D2_AM: PREP_LOWER_AFTER_UPPER,
+      SPLIT2_D2_PM: PREP_PM_REBOOT,
       H1_D1: PREP_UPPER_D1,
       H1_D2: PREP_LOWER_AFTER_UPPER,
       H1_D3: [
@@ -1841,13 +2038,13 @@
     };
 
     // =========================================================================
-    // 1.7 IN-SESSION ANTI-REBOUND CUES (GLOBAL BAR + PER-EXERCISE MAPPING)
+    // 1.7 IN-SESSION EXTERNAL-FOCUS ANTI-REBOUND CUES
     // =========================================================================
     const ANTI_REBOUND_CUES = {
-      push: '防反弹：双脚踩实 · 大鱼际压实 · 沉左肩不耸、右肩不前扣',
-      pull: '防反弹：启动先下压左肩胛 · 不挺腰翻左肋 · 重点抓右侧收紧/外旋',
+      push: '防反弹：把杠铃/手柄垂直推离身体 · 大鱼际压实 · 沉左肩不耸、右肩贴实不前扣',
+      pull: '防反弹：先把左肩胛压向裤兜再拉 · 绝不翻左肋 · 重点感受右侧收紧与外旋',
       isoArmShoulder: '防反弹：宁低2cm不耸左肩 · 单侧弱侧先做、强势侧锁死同重同次',
-      lower: '防反弹：平底鞋 · 左大脚趾球踩实 · 觉察左臀均等发力不右偏',
+      lower: '防反弹：用左脚大脚趾球把地板踩穿 · 觉察左右臀均等蹬地 · 腹股沟卡痛微调站距不硬压',
       calf: '防反弹：经大脚趾球垂直蹬起 · 脚踝绝不向外撇',
       core: '防反弹：吐气收左肋卷曲躯干 · 不塌腰、走路时双肩保持水平'
     };
@@ -1856,13 +2053,13 @@
       const name = (activeVar && activeVar.name) || ex.name || '';
       const muscle = ex.muscle || '';
       if (muscle === '小腿' || /提踵/.test(name)) return ANTI_REBOUND_CUES.calf;
-      if (muscle === '腹肌' || /卷腹|举腿|健腹轮|农夫行走/.test(name)) return ANTI_REBOUND_CUES.core;
+      if (muscle === '腹肌' || /卷腹|举腿|健腹轮|农夫行走|提箱走|砍劈/.test(name)) return ANTI_REBOUND_CUES.core;
       if (/深蹲|硬拉|腿屈伸|腿弯举|臀推|髋外展|髋内收|分腿蹲|RDL|倒蹬|腿举/.test(name) || ['股四头肌', '腘绳肌', '臀大肌', '臀中/小肌', '大腿内收肌'].includes(muscle)) {
         return ANTI_REBOUND_CUES.lower;
       }
       if (/卧推|推胸|推举|双杠|地雷管|夹胸/.test(name)) return ANTI_REBOUND_CUES.push;
       if (/侧平举|弯举|下压|臂屈伸/.test(name)) return ANTI_REBOUND_CUES.isoArmShoulder;
-      if (/下拉|划船|引体|面拉|飞鸟/.test(name) || ['背阔肌', '上背肌群', '三角肌后束'].includes(muscle)) {
+      if (/下拉|划船|引体|面拉|飞鸟|Pullover/.test(name) || ['背阔肌', '上背肌群', '三角肌后束'].includes(muscle)) {
         return ANTI_REBOUND_CUES.pull;
       }
       return ANTI_REBOUND_CUES.push;
@@ -1875,6 +2072,7 @@
       activeTab: 'workout',
       activeMode: 'REG',
       activeDayKey: 'REG_D1',
+      hipPatchEnabled: false, // optional: SPLIT2 D2-AM +4 sets hip posture patch (46 <-> 50)
       volumeWindow: 'week', // 'week' or '7d'
       selectedSituation: 'A',
       chartVisible: { bench: true, squat: true, sldl: true },
@@ -1885,6 +2083,17 @@
       workouts: [],     // saved workout sessions
       reviews: []       // saved 4-week cycle reviews
     };
+
+    function getModeTotalTarget(modeKey) {
+      const mode = MODES[modeKey] || MODES.REG;
+      if (modeKey === 'SPLIT2') return appState.hipPatchEnabled ? 50 : 46;
+      return mode.totalTarget;
+    }
+
+    function getActiveDayExercises(dayObj) {
+      if (!dayObj || !Array.isArray(dayObj.exercises)) return [];
+      return dayObj.exercises.filter(ex => !ex.isHipPatch || !!appState.hipPatchEnabled);
+    }
 
     function getTodayStr() {
       const d = new Date();
@@ -1897,7 +2106,7 @@
     }
 
     function buildDraftForDay(dayObj) {
-      return dayObj.exercises.map(ex => ({
+      return getActiveDayExercises(dayObj).map(ex => ({
         ...ex,
         useAlt: false,
         altIndex: 0,
@@ -1910,8 +2119,37 @@
       }));
     }
 
+    function syncSplit2D2AmDraft() {
+      const dayObj = MODES.SPLIT2.days.find(d => d.key === 'SPLIT2_D2_AM');
+      if (!dayObj || !appState.drafts['SPLIT2_D2_AM']) return;
+      const cur = appState.drafts['SPLIT2_D2_AM'];
+      const patchTemplates = dayObj.exercises.filter(ex => ex.isHipPatch);
+      if (appState.hipPatchEnabled) {
+        patchTemplates.forEach(tpl => {
+          if (!cur.some(ex => ex.id === tpl.id)) {
+            cur.push({
+              ...tpl,
+              useAlt: false,
+              altIndex: 0,
+              setsData: Array.from({ length: tpl.sets }, () => ({
+                weight: '',
+                reps: '',
+                rir: '1',
+                done: false
+              }))
+            });
+          }
+        });
+      } else {
+        appState.drafts['SPLIT2_D2_AM'] = cur.filter(ex => !ex.isHipPatch);
+      }
+    }
+
     function ensureDraft(dayKey) {
-      if (appState.drafts[dayKey]) return appState.drafts[dayKey];
+      if (appState.drafts[dayKey]) {
+        if (dayKey === 'SPLIT2_D2_AM') syncSplit2D2AmDraft();
+        return appState.drafts[dayKey];
+      }
       for (const mKey of Object.keys(MODES)) {
         const dayObj = MODES[mKey].days.find(d => d.key === dayKey);
         if (dayObj) {
@@ -2089,19 +2327,34 @@
     }
 
     function renderWorkoutTab() {
-      const mode = MODES[appState.activeMode];
+      const mode = MODES[appState.activeMode] || MODES.REG;
+      const modeTarget = getModeTotalTarget(mode.key);
       const tag = document.getElementById('header-mode-tag');
-      tag.textContent = `${mode.name} ${mode.totalTarget}组`;
-      tag.style.background = mode.isHoliday ? 'var(--blue-bg)' : 'var(--emerald-bg)';
-      tag.style.color = mode.isHoliday ? '#93c5fd' : 'var(--emerald)';
-      tag.style.borderColor = mode.isHoliday ? 'rgba(59,130,246,0.45)' : 'rgba(16,185,129,0.45)';
+      tag.textContent = `${mode.name} ${modeTarget}组`;
+      if (mode.isHoliday) {
+        tag.style.background = 'var(--blue-bg)';
+        tag.style.color = '#93c5fd';
+        tag.style.borderColor = 'rgba(59,130,246,0.45)';
+      } else if (mode.isSplit) {
+        tag.style.background = 'rgba(20, 184, 166, 0.16)';
+        tag.style.color = '#5eead4';
+        tag.style.borderColor = 'rgba(20, 184, 166, 0.45)';
+      } else {
+        tag.style.background = 'var(--emerald-bg)';
+        tag.style.color = 'var(--emerald)';
+        tag.style.borderColor = 'rgba(16,185,129,0.45)';
+      }
 
-      // Mode buttons
-      ['REG', 'H1', 'H2'].forEach(k => {
+      const splitSub = document.getElementById('mode-sub-SPLIT2');
+      if (splitSub) splitSub.textContent = `${appState.hipPatchEnabled ? 50 : 46}组 · 4场`;
+
+      // Mode buttons (4 modes)
+      ['REG', 'SPLIT2', 'H1', 'H2'].forEach(k => {
         const btn = document.getElementById(`mode-btn-${k}`);
+        if (!btn) return;
         btn.className = 'mode-btn';
         if (k === appState.activeMode) {
-          btn.classList.add(MODES[k].isHoliday ? 'active-holiday' : 'active-reg');
+          btn.classList.add(MODES[k].isHoliday ? 'active-holiday' : (MODES[k].isSplit ? 'active-split' : 'active-reg'));
         }
       });
 
@@ -2109,12 +2362,17 @@
       const pillsEl = document.getElementById('day-pills');
       pillsEl.innerHTML = mode.days.map(d => {
         const isActive = d.key === appState.activeDayKey;
-        const activeCls = isActive ? (mode.isHoliday ? 'active-holiday' : 'active-reg') : '';
+        const activeCls = isActive ? (mode.isHoliday ? 'active-holiday' : (mode.isSplit ? 'active-split' : 'active-reg')) : '';
         return `<button class="day-pill ${activeCls}" onclick="switchDay('${d.key}')">${d.label}</button>`;
       }).join('');
 
+      renderHipPatchBar();
+
       const dayObj = mode.days.find(d => d.key === appState.activeDayKey) || mode.days[0];
-      document.getElementById('active-day-title').textContent = dayObj.title;
+      const dayTitle = dayObj.key === 'SPLIT2_D2_AM'
+        ? `${dayObj.title} (${appState.hipPatchEnabled ? '13组·含髋部补丁' : '9组'})`
+        : dayObj.title;
+      document.getElementById('active-day-title').textContent = dayTitle;
 
       renderPrepCard(dayObj.key);
       renderAntiReboundBar();
@@ -2147,7 +2405,7 @@
         const pBadge = priority === '一级'
           ? '<span class="badge badge-p1">一级特重点</span>'
           : (priority === '二级' ? '<span class="badge badge-p2">二级</span>' : '<span class="badge badge-p3">三级</span>');
-        const repsColTitle = activeVar.unit === '秒' ? '时长(秒)' : '次数';
+        const repsColTitle = activeVar.unit === '秒' ? '时长(秒)' : (activeVar.unit === '米' ? '距离(米)' : '次数');
         const btnCls = isFunc ? 'active-func' : (isSwitched ? 'active' : '');
         const btnText = isFunc ? '功能向 ▾' : (isSwitched ? '已切换 ▾' : (variants.length > 2 ? '切换替代 ▾' : '切换替代'));
 
@@ -2159,6 +2417,7 @@
                   <span style="font-size:11px;color:var(--text-dim);font-weight:700;">#${exIdx + 1}</span>
                   <span class="ex-name">${activeName}</span>
                   ${ex.core ? '<span class="badge badge-core">核心</span>' : ''}
+                  ${ex.isHipPatch ? '<span class="badge badge-func">髋部补丁</span>' : ''}
                   ${pBadge}
                   ${isFunc ? '<span class="badge badge-func">功能向</span>' : ''}
                   ${dpHit ? '<span class="badge badge-dp">▲ 达标建议加重</span>' : ''}
@@ -2171,6 +2430,7 @@
                   ${activeVar.resistance ? `<span>⚙️ 阻力：${activeVar.resistance}</span>` : ''}
                   ${activeVar.recovery ? `<span>🔋 恢复：${activeVar.recovery}</span>` : ''}
                 </div>
+                ${activeVar.note ? `<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">💡 ${activeVar.note}</div>` : ''}
                 <div class="ex-cue">${getAntiReboundCue(ex, activeVar)}</div>
                 ${lastStr ? `<div class="ex-last">${lastStr}</div>` : ''}
               </div>
@@ -2227,6 +2487,34 @@
       document.getElementById('finish-summary-text').textContent = `已打卡 ${doneSets} 组 · 总容量 ${Math.round(totalVolKg)} kg`;
     }
 
+    function renderHipPatchBar() {
+      const wrap = document.getElementById('hip-patch-bar');
+      if (!wrap) return;
+      if (appState.activeMode !== 'SPLIT2') {
+        wrap.innerHTML = '';
+        return;
+      }
+      const on = !!appState.hipPatchEnabled;
+      wrap.innerHTML = `
+        <div class="patch-bar ${on ? 'enabled' : ''}" id="hip-patch-card">
+          <div class="patch-text">
+            <div class="patch-title">开启体态髋部补丁（+4组 · 当前 ${on ? '50' : '46'} 组）</div>
+            <div class="patch-sub">周日上午 D2-AM 增：坐姿髋内收机 2 组 + 坐姿髋外展机 2 组，实时联动 16 肌群容量池</div>
+          </div>
+          <button type="button" class="switch-btn ${on ? 'on' : ''}" id="hip-patch-toggle" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="开启体态髋部补丁" onclick="toggleHipPatch()"></button>
+        </div>
+      `;
+    }
+
+    function toggleHipPatch() {
+      appState.hipPatchEnabled = !appState.hipPatchEnabled;
+      syncSplit2D2AmDraft();
+      saveState();
+      renderWorkoutTab();
+      if (appState.activeTab === 'volume') renderVolumePool();
+      showToast(appState.hipPatchEnabled ? '已开启体态髋部补丁（总容量 50 组）' : '已关闭体态髋部补丁（总容量 46 组）', 'success');
+    }
+
     function renderPrepCard(dayKey) {
       const wrap = document.getElementById('prep-card-container');
       if (!wrap) return;
@@ -2240,15 +2528,20 @@
       const totalCount = plan.length;
       const isReady = doneCount === totalCount && totalCount > 0;
       const isOpen = appState.prepExpanded[dayKey] !== false;
+      const isPmReboot = dayKey === 'SPLIT2_D1_PM' || dayKey === 'SPLIT2_D2_PM';
+      const cardTitle = isPmReboot ? '下午场｜3分钟快速重启' : '练前准备｜松解·复位·加强·热身';
+      const cardSub = isPmReboot
+        ? '轻激活不累人，不计入正式组 · 尽量 18:00 前结束保护夜间睡眠'
+        : '全部 RIR 2–3 零力竭，不计入正式组，约 12–15 分钟';
 
       wrap.innerHTML = `
         <div class="prep-card ${isOpen ? 'open' : ''} ${isReady ? 'ready' : ''}" id="prep-card">
           <button type="button" class="prep-header" id="prep-toggle-btn" onclick="togglePrepCard()" aria-expanded="${isOpen ? 'true' : 'false'}">
             <div class="prep-title-wrap">
               <div class="prep-title">
-                <span>练前准备｜松解·复位·加强·热身</span>
+                <span>${cardTitle}</span>
               </div>
-              <div class="prep-sub">全部 RIR 2–3 零力竭，不计入正式组，约 12–15 分钟</div>
+              <div class="prep-sub">${cardSub}</div>
             </div>
             <div class="prep-right">
               <span class="prep-progress-badge ${isReady ? 'ready' : ''}" id="prep-progress-badge">${isReady ? '体态已就绪 · 开始正式训练' : `${doneCount}/${totalCount}`}</span>
@@ -2295,15 +2588,15 @@
       wrap.innerHTML = `
         <div class="cue-bar ${isOpen ? 'open' : ''}" id="cue-bar">
           <button type="button" class="cue-bar-toggle" id="cue-bar-toggle" onclick="toggleCueBar()" aria-expanded="${isOpen ? 'true' : 'false'}">
-            <span class="cue-bar-summary">防反弹铁律：舌贴上颚 · 呼气收左肋 · 沉左肩稳右肩 · 歪斜/耸肩即技术力竭停组</span>
+            <span class="cue-bar-summary">外焦点防反弹：舌贴上颚 · 把左胸口拉向左边裤兜 · 沉左肩稳右肩 · 歪斜/耸肩即停组 · 腹股沟前侧卡痛绝不硬掰</span>
             <svg class="cue-bar-chevron" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
           </button>
           <div class="cue-bar-body" id="cue-bar-body">
             <ul class="cue-rule-list">
               <li><strong>1. 口舌颈：</strong>微收下巴、舌轻贴上颚不咬牙，发力时绝不仰头伸颈或咬紧牙关代偿。</li>
-              <li><strong>2. 肋骨盆：</strong>起动前吐气把左肋收回对准骨盆，全程不挺腰翻左肋、不骨盆前倾。</li>
-              <li><strong>3. 左右肩脚：</strong>左肩始终下沉不耸、右肩稳住不前扣下坠；下肢与站姿左大脚趾球踩实不右偏。</li>
-              <li><strong>4. 技术力竭止损线：</strong>一旦出现耸左肩、躯干歪斜、重心右偏或塌腰，即视为技术力竭立刻停组。</li>
+              <li><strong>2. 肋骨盆：</strong>吐气把左胸口拉向左边裤兜，锁住前下肋对准骨盆，全程不挺腰翻左肋。</li>
+              <li><strong>3. 左右肩脚：</strong>沉左肩不耸、右肩贴实不前扣；下肢用左脚大脚趾球把地板踩穿，左右臀均等蹬地。</li>
+              <li><strong>4. 安全红线：</strong>歪斜/耸肩即技术力竭立刻停组；腹股沟前侧出现卡痛立刻微调站距与幅度，绝不硬掰。</li>
             </ul>
           </div>
         </div>
@@ -2425,6 +2718,7 @@
               ${v.resistance ? `<span>⚙️ 阻力：${v.resistance}</span>` : ''}
               ${v.recovery ? `<span>🔋 恢复成本：${v.recovery}</span>` : ''}
             </div>
+            ${v.note ? `<div style="font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.4;">💡 ${v.note}</div>` : ''}
           </button>
         `;
       }).join('');
@@ -2609,10 +2903,10 @@
     function getModeTargetsMap(modeKey) {
       const targets = {};
       MUSCLE_META.forEach(m => { targets[m.name] = { sets: 0, freq: 0 }; });
-      const mode = MODES[modeKey];
+      const mode = MODES[modeKey] || MODES.REG;
       mode.days.forEach(d => {
         const dayMuscles = new Set();
-        d.exercises.forEach(ex => {
+        getActiveDayExercises(d).forEach(ex => {
           if (targets[ex.muscle]) {
             targets[ex.muscle].sets += ex.sets;
             dayMuscles.add(ex.muscle);
@@ -2640,7 +2934,8 @@
         document.getElementById('vol-period-label').textContent = `过去 7 天滚动统计（${startDate.toISOString().slice(5, 10)} 至今）`;
       }
 
-      const mode = MODES[appState.activeMode];
+      const mode = MODES[appState.activeMode] || MODES.REG;
+      const modeTotalTarget = getModeTotalTarget(mode.key);
       const targetMap = getModeTargetsMap(mode.key);
       const actualMap = {};
       const actualFreqDays = {};
@@ -2661,9 +2956,10 @@
         }
       });
 
-      document.getElementById('vol-target-mode-desc').textContent = `对照当前模式：${mode.name} (${mode.totalTarget} 组)`;
-      document.getElementById('vol-total-text').textContent = `${totalActual} / ${mode.totalTarget} 组`;
-      const totalPct = Math.min(100, Math.round((totalActual / mode.totalTarget) * 100));
+      const patchTag = mode.key === 'SPLIT2' ? (appState.hipPatchEnabled ? ' · 含髋部补丁' : ' · 未开补丁') : '';
+      document.getElementById('vol-target-mode-desc').textContent = `对照当前模式：${mode.name}${patchTag} (${modeTotalTarget} 组)`;
+      document.getElementById('vol-total-text').textContent = `${totalActual} / ${modeTotalTarget} 组`;
+      const totalPct = Math.min(100, Math.round((totalActual / modeTotalTarget) * 100));
       document.getElementById('vol-total-bar').style.width = `${totalPct}%`;
 
       const grid = document.getElementById('muscle-pool-grid');
@@ -2893,7 +3189,7 @@
             <summary>▸ 展开动作与组数明细</summary>
             <div class="history-detail-list">
               ${(w.exercises || []).filter(e => e.setsData.some(s => s.done)).map(e => {
-                const repUnit = e.unit === '秒' ? '秒' : '';
+                const repUnit = e.unit || '';
                 const funcTag = e.isFunctional ? ' <span class="badge badge-func">功能向</span>' : '';
                 const setsStr = e.setsData.filter(s => s.done).map(s => `${s.weight}kg×${s.reps}${repUnit}(RIR${s.rir})`).join(' / ');
                 return `<div class="history-detail-item"><strong style="color:var(--text);">${e.name}</strong>${funcTag} [${e.muscle}]: ${setsStr}</div>`;
@@ -2954,7 +3250,7 @@
             const done = (ex.setsData || []).filter(s => s.done);
             if (!done.length) return;
             if (ex.core || getMusclePriority(ex.muscle) === '一级' || ex.isFunctional || (ex.baseName && ex.name !== ex.baseName)) {
-              const repUnit = ex.unit === '秒' ? '秒' : '';
+              const repUnit = ex.unit || '';
               const str = done.map(s => `${s.weight}kg×${s.reps}${repUnit}(RIR${s.rir})`).join(' / ');
               const tag = ex.isFunctional ? '（功能向）' : '';
               md += `- **${ex.name}**${tag} [${ex.muscle}]: ${str}\n`;
