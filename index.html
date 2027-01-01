@@ -597,6 +597,18 @@
       line-height: 1.4;
     }
 
+    /* Per-Exercise Non-Counted Progressive Warmup Micro-Hint */
+    .ex-warmup {
+      margin: 0 0 8px 0;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed rgba(245, 158, 11, 0.38);
+      font-size: 11px;
+      color: #fcd34d;
+      line-height: 1.45;
+    }
+
     /* Exercise Card */
     .ex-header {
       display: flex;
@@ -1948,7 +1960,7 @@
       }
     ];
 
-    const PREP_UPPER_D1 = [
+    const PREP_UPPER_LATERAL_FIRST = [
       {
         stage: '松解',
         title: '左上斜方 & 右胸小肌轻松解',
@@ -1957,8 +1969,22 @@
       ...PREP_CORE_6,
       {
         stage: '渐进热身',
-        title: '上肢神经唤醒组',
-        desc: '卧推 20×8 / 30×5 / 40×2–3 + 下拉 60%×6（压实大鱼际、沉左肩）'
+        title: '首动作唤醒（侧平举）',
+        desc: '极轻配重 1 组 × 10–12 次找沉左肩轨迹、不耸肩，做完直接进侧平举正式组（卧推与拉类渐进热身已移至各自动作卡片内）'
+      }
+    ];
+
+    const PREP_UPPER_BENCH_FIRST = [
+      {
+        stage: '松解',
+        title: '左上斜方 & 右胸小肌轻松解',
+        desc: '30 秒/处：轻压左上斜方/肩颈与右胸小肌，配合慢呼气撤掉日常紧绷'
+      },
+      ...PREP_CORE_6,
+      {
+        stage: '渐进热身',
+        title: '首动作唤醒（平板杠铃卧推）',
+        desc: '20kg×8 → 30kg×5 → 40kg×2–3（组间 45–60s，压实大鱼际、沉左肩、收平左肋；拉类渐进热身已移至下拉卡片内）'
       }
     ];
 
@@ -2000,13 +2026,13 @@
     ];
 
     const PREP_PLANS = {
-      REG_D1: PREP_UPPER_D1,
+      REG_D1: PREP_UPPER_LATERAL_FIRST,
       REG_D2: PREP_LOWER_AFTER_UPPER,
-      SPLIT2_D1_AM: PREP_UPPER_D1,
+      SPLIT2_D1_AM: PREP_UPPER_BENCH_FIRST,
       SPLIT2_D1_PM: PREP_PM_REBOOT,
       SPLIT2_D2_AM: PREP_LOWER_AFTER_UPPER,
       SPLIT2_D2_PM: PREP_PM_REBOOT,
-      H1_D1: PREP_UPPER_D1,
+      H1_D1: PREP_UPPER_LATERAL_FIRST,
       H1_D2: PREP_LOWER_AFTER_UPPER,
       H1_D3: [
         {
@@ -2017,11 +2043,11 @@
         ...PREP_CORE_6,
         {
           stage: '渐进热身',
-          title: '拉类唤醒组',
-          desc: '下拉/划船 50%–60%×6–8（先沉左肩再拉动）'
+          title: '首动作唤醒（侧平举）',
+          desc: '极轻配重 1 组 × 10–12 次找沉左肩轨迹、不耸肩，做完直接进侧平举正式组（卧推与拉类渐进热身已移至各自动作卡片内）'
         }
       ],
-      H2_UA: PREP_UPPER_D1,
+      H2_UA: PREP_UPPER_BENCH_FIRST,
       H2_LA: PREP_LOWER_AFTER_UPPER,
       H2_UB: [
         {
@@ -2032,12 +2058,27 @@
         ...PREP_CORE_6,
         {
           stage: '渐进热身',
-          title: '上肢唤醒组',
-          desc: '主项 50%–75% 递增 2 组（每组 5–6 次）'
+          title: '首动作唤醒（上斜推胸）',
+          desc: '上斜固定器械推胸 50%–75% 轻重递增 2 组（每组 5–6 次，压实大鱼际、沉左肩；拉类渐进热身已移至下拉卡片内）'
         }
       ],
       H2_LB: PREP_LOWER_AFTER_UPPER
     };
+
+    // Per-exercise non-counted progressive warmup micro-hint (keeps order aligned with actual lifts)
+    function getExerciseWarmupHint(ex, exIdx, draft, activeVar) {
+      if (ex.name === '平板杠铃卧推') {
+        if (!activeVar || activeVar.name === '平板杠铃卧推') {
+          return '渐进唤醒（不计组）：20kg×8 → 30kg×5 → 40kg×2–3｜组间 45–60s，压实大鱼际、沉左肩、收平左肋';
+        }
+        return '渐进唤醒（不计组）：轻重 2–3 组递增唤醒（8→5→2–3次）｜组间 45–60s，压实大鱼际、沉左肩、收平左肋';
+      }
+      const firstPullIdx = draft.findIndex(item => /高位下拉|绳索下拉|宽握划船/.test(item.name || ''));
+      if (firstPullIdx === exIdx) {
+        return '渐进唤醒（不计组）：正式重量 60% × 6–8（1 组）｜先沉左肩再启动，找顺拉动轨迹';
+      }
+      return '';
+    }
 
     // =========================================================================
     // 1.7 IN-SESSION EXTERNAL-FOCUS ANTI-REBOUND CUES
@@ -2434,6 +2475,7 @@
         const repsColTitle = activeVar.unit === '秒' ? '时长(秒)' : (activeVar.unit === '米' ? '距离(米)' : '次数');
         const btnCls = isFunc ? 'active-func' : (isSwitched ? 'active' : '');
         const btnText = isFunc ? '功能向 ▾' : (isSwitched ? '已切换 ▾' : (variants.length > 2 ? '切换替代 ▾' : '切换替代'));
+        const warmupHint = getExerciseWarmupHint(ex, exIdx, draft, activeVar);
 
         return `
           <div class="card ${dpHit ? 'card-highlight-emerald' : (ex.core ? 'card-highlight-amber' : '')}">
@@ -2464,6 +2506,8 @@
                 ${btnText}
               </button>
             </div>
+
+            ${warmupHint ? `<div class="ex-warmup">🔥 ${warmupHint}</div>` : ''}
 
             <div class="sets-header">
               <div>组</div>
