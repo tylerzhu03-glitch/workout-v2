@@ -609,6 +609,113 @@
       line-height: 1.45;
     }
 
+    /* Post-Workout Optional Cardio Collapsible Card */
+    .cardio-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    .cardio-pill {
+      border: 1px solid var(--border);
+      background: #0d0d11;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cardio-pill.active {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .cardio-dur-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .cardio-dur-input {
+      width: 78px;
+      flex-shrink: 0;
+      background: #0d0d11;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+    }
+    .cardio-dur-input:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+    .cardio-quick-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .cardio-quick-btn {
+      flex: 1;
+      min-width: 44px;
+      border: 1px solid var(--border);
+      background: var(--card-elevated);
+      color: var(--text-muted);
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .cardio-quick-btn.active {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .cardio-tip {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: #0d0d11;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+    .cardio-posture-tip {
+      font-size: 11px;
+      color: #a5f3fc;
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .cardio-history-badge {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 7px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--emerald-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
     /* Exercise Card */
     .ex-header {
       display: flex;
@@ -1243,6 +1350,9 @@
 
       <!-- Exercise Cards List -->
       <div id="exercise-list"></div>
+
+      <!-- Optional Post-Workout Cardio Collapsible Card (Not counted in formal sets/volume) -->
+      <div id="cardio-card-container"></div>
 
       <!-- Finish & Save Session Card -->
       <div class="card">
@@ -2109,6 +2219,32 @@
     }
 
     // =========================================================================
+    // 1.8 POST-WORKOUT OPTIONAL CARDIO CONFIG (NOT COUNTED IN FORMAL SETS/VOLUME)
+    // =========================================================================
+    const CARDIO_TYPES = ['爬楼机', '爬坡快走', '功率单车', '椭圆机', '自定义'];
+    const CARDIO_INTENSITY_PLACEHOLDER = {
+      '爬楼机': '如 Lv 4-6',
+      '爬坡快走': '如 坡度6% / 5.0',
+      '功率单车': '如 阻力 5',
+      '椭圆机': '如 阻力 5',
+      '自定义': '如 配速 / 档位'
+    };
+    const CARDIO_STAIRMASTER_TIP = '体态要点：全脚掌踩实踏板（左大脚趾球主动发力）、身体微前倾不塌腰；手指轻搭扶手绝不双手死撑耸左肩挂着走；尽量闭嘴鼻呼吸。';
+
+    function isLowerBodyDay(dayKey) {
+      return ['REG_D2', 'SPLIT2_D2_AM', 'H1_D2', 'H2_LA', 'H2_LB'].includes(dayKey);
+    }
+
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
     // 2. STATE & LOCALSTORAGE PERSISTENCE
     // =========================================================================
     let appState = {
@@ -2122,6 +2258,7 @@
       drafts: {},       // keyed by dayKey -> array of exercise draft states
       prepDrafts: {},   // optional: keyed by dayKey -> array of booleans (NOT counted in formal sets)
       prepExpanded: {}, // optional: keyed by dayKey -> boolean
+      cardioDrafts: {}, // optional: keyed by dayKey -> optional post-workout cardio draft (NOT counted in formal sets)
       cueExpanded: false, // optional: global anti-rebound bar expand state
       workouts: [],     // saved workout sessions
       reviews: []       // saved 4-week cycle reviews
@@ -2238,6 +2375,29 @@
       return appState.prepDrafts[dayKey];
     }
 
+    function createDefaultCardioDraft() {
+      return {
+        type: '爬楼机',
+        customType: '',
+        durationMin: '',
+        intensity: '',
+        avgHr: '',
+        completed: false,
+        expanded: false
+      };
+    }
+
+    function ensureCardioDraft(dayKey) {
+      if (!appState.cardioDrafts || typeof appState.cardioDrafts !== 'object') appState.cardioDrafts = {};
+      const cur = appState.cardioDrafts[dayKey];
+      if (!cur || typeof cur !== 'object') {
+        appState.cardioDrafts[dayKey] = createDefaultCardioDraft();
+      } else {
+        appState.cardioDrafts[dayKey] = { ...createDefaultCardioDraft(), ...cur };
+      }
+      return appState.cardioDrafts[dayKey];
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2248,6 +2408,7 @@
             ...parsed,
             prepDrafts: (parsed && typeof parsed.prepDrafts === 'object' && parsed.prepDrafts) ? parsed.prepDrafts : {},
             prepExpanded: (parsed && typeof parsed.prepExpanded === 'object' && parsed.prepExpanded) ? parsed.prepExpanded : {},
+            cardioDrafts: (parsed && typeof parsed.cardioDrafts === 'object' && parsed.cardioDrafts) ? parsed.cardioDrafts : {},
             chartVisible: { bench: true, squat: true, sldl: true, ...(parsed.chartVisible || {}) }
           };
         }
@@ -2256,6 +2417,7 @@
       }
       ensureDraft(appState.activeDayKey);
       ensurePrepDraft(appState.activeDayKey);
+      ensureCardioDraft(appState.activeDayKey);
     }
 
     function saveState() {
@@ -2555,6 +2717,154 @@
 
       document.getElementById('live-sets-badge').textContent = `${doneSets}/${totalSets}`;
       document.getElementById('finish-summary-text').textContent = `已打卡 ${doneSets} 组 · 总容量 ${Math.round(totalVolKg)} kg`;
+      renderCardioCard(dayObj.key);
+    }
+
+    function renderCardioCard(dayKey) {
+      const wrap = document.getElementById('cardio-card-container');
+      if (!wrap) return;
+      const c = ensureCardioDraft(dayKey);
+      const isLower = isLowerBodyDay(dayKey);
+      const defaultDur = isLower ? 15 : 20;
+      const isOpen = !!c.expanded;
+      const isDone = !!c.completed;
+      const displayDur = parseInt(c.durationMin, 10) || defaultDur;
+      const badgeText = isDone ? `已完成 · ${displayDur} min` : '可选';
+      const intensityPh = CARDIO_INTENSITY_PLACEHOLDER[c.type] || '如 配速 / 档位';
+      const dayTip = isLower
+        ? '下肢日可用爬楼机：建议低档稳态 10–20 min、不冲高档力竭，护膝踝与下肢恢复'
+        : '推荐 LISS 20–30 min（心率 115–135 bpm），促循环不拖累恢复';
+
+      wrap.innerHTML = `
+        <div class="prep-card ${isOpen ? 'open' : ''} ${isDone ? 'ready' : ''}" id="cardio-card">
+          <button type="button" class="prep-header" id="cardio-toggle-btn" onclick="toggleCardioCard()" aria-expanded="${isOpen ? 'true' : 'false'}">
+            <div class="prep-title-wrap">
+              <div class="prep-title">
+                <span>练后有氧｜可选（不计入正式组）</span>
+              </div>
+              <div class="prep-sub">默认爬楼机 · 全训练日含下肢日开放 · 不计入正式组与肌群容量</div>
+            </div>
+            <div class="prep-right">
+              <span class="prep-progress-badge ${isDone ? 'ready' : ''}" id="cardio-status-badge">${badgeText}</span>
+              <svg class="prep-chevron" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+          </button>
+          <div class="prep-body" id="cardio-body">
+            <div class="cardio-pills" role="group" aria-label="有氧器械选择">
+              ${CARDIO_TYPES.map(t => `
+                <button type="button" class="cardio-pill ${c.type === t ? 'active' : ''}" onclick="setCardioType('${t}')">${t}</button>
+              `).join('')}
+            </div>
+
+            ${c.type === '自定义' ? `
+              <div style="margin-bottom:8px;">
+                <input type="text" id="cardio-custom-type" class="field-input" value="${escHtml(c.customType)}" placeholder="输入自定义有氧名称（如 划船机 / 慢跑）"
+                  oninput="updateCardioField('customType', this.value)" />
+              </div>
+            ` : ''}
+
+            <div class="cardio-tip" id="cardio-day-tip">💡 ${dayTip}</div>
+
+            ${c.type === '爬楼机' ? `<div class="cardio-posture-tip" id="cardio-posture-tip">${CARDIO_STAIRMASTER_TIP}</div>` : ''}
+
+            <label class="field-label">时长（分钟）</label>
+            <div class="cardio-dur-row">
+              <input type="number" inputmode="numeric" min="1" max="180" id="cardio-duration" class="cardio-dur-input"
+                value="${escHtml(c.durationMin)}" placeholder="${defaultDur}"
+                oninput="updateCardioField('durationMin', this.value)" />
+              <div class="cardio-quick-group">
+                ${[10, 15, 20, 30].map(m => `
+                  <button type="button" class="cardio-quick-btn ${String(c.durationMin) === String(m) ? 'active' : ''}" onclick="setCardioDuration(${m})">${m}m</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label">档位 / 强度</label>
+                <input type="text" id="cardio-intensity" class="field-input" value="${escHtml(c.intensity)}" placeholder="${intensityPh}"
+                  oninput="updateCardioField('intensity', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">平均心率（可选）</label>
+                <input type="number" inputmode="numeric" min="50" max="220" id="cardio-hr" class="field-input" value="${escHtml(c.avgHr)}" placeholder="如 120-135 bpm"
+                  oninput="updateCardioField('avgHr', this.value)" />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" id="cardio-complete-btn" class="btn-primary ${isDone ? 'btn-emerald' : 'btn-secondary'}" style="padding:11px 12px;font-size:13px;" onclick="toggleCardioCompleted()">
+                ${isDone ? '✓ 已完成本次有氧（点击取消并重置）' : '✓ 标记本次有氧已完成'}
+              </button>
+              ${isDone ? '<button type="button" class="btn-mini" style="height:42px;padding:0 12px;" onclick="collapseCardioCard()">收起 ▴</button>' : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleCardioCard() {
+      const dayKey = appState.activeDayKey;
+      const c = ensureCardioDraft(dayKey);
+      c.expanded = !c.expanded;
+      saveState();
+      renderCardioCard(dayKey);
+    }
+
+    function collapseCardioCard() {
+      const dayKey = appState.activeDayKey;
+      const c = ensureCardioDraft(dayKey);
+      c.expanded = false;
+      saveState();
+      renderCardioCard(dayKey);
+    }
+
+    function setCardioType(type) {
+      const dayKey = appState.activeDayKey;
+      const c = ensureCardioDraft(dayKey);
+      c.type = type;
+      saveState();
+      renderCardioCard(dayKey);
+    }
+
+    function setCardioDuration(mins) {
+      const dayKey = appState.activeDayKey;
+      const c = ensureCardioDraft(dayKey);
+      c.durationMin = String(mins);
+      saveState();
+      renderCardioCard(dayKey);
+    }
+
+    function updateCardioField(field, val) {
+      const dayKey = appState.activeDayKey;
+      const c = ensureCardioDraft(dayKey);
+      c[field] = val;
+      saveState();
+      if (field === 'durationMin' && c.completed) {
+        const badge = document.getElementById('cardio-status-badge');
+        const dur = parseInt(val, 10) || (isLowerBodyDay(dayKey) ? 15 : 20);
+        if (badge) badge.textContent = `已完成 · ${dur} min`;
+      }
+    }
+
+    function toggleCardioCompleted() {
+      const dayKey = appState.activeDayKey;
+      const c = ensureCardioDraft(dayKey);
+      if (!c.completed) {
+        if (!String(c.durationMin || '').trim()) {
+          c.durationMin = String(isLowerBodyDay(dayKey) ? 15 : 20);
+        }
+        c.completed = true;
+        saveState();
+        renderCardioCard(dayKey);
+        showToast(`✓ 已标记练后有氧完成（${c.durationMin} min）`, 'success');
+      } else {
+        const keepExpanded = c.expanded;
+        appState.cardioDrafts[dayKey] = { ...createDefaultCardioDraft(), expanded: keepExpanded };
+        saveState();
+        renderCardioCard(dayKey);
+        showToast('已取消并重置本次有氧记录', 'warn');
+      }
     }
 
     function renderHipPatchBar() {
@@ -2837,12 +3147,13 @@
     }
 
     function confirmResetDraft() {
-      openConfirmModal('重置当前训练日草稿', '将清空当前页面的所有已填重量、次数、勾选状态及练前准备进度，不影响已保存的历史记录。', () => {
+      openConfirmModal('重置当前训练日草稿', '将清空当前页面的所有已填重量、次数、勾选状态、练前准备与练后有氧进度，不影响已保存的历史记录。', () => {
         const mode = MODES[appState.activeMode];
         const dayObj = mode.days.find(d => d.key === appState.activeDayKey);
         appState.drafts[appState.activeDayKey] = buildDraftForDay(dayObj);
         const prepPlan = PREP_PLANS[appState.activeDayKey] || [];
         appState.prepDrafts[appState.activeDayKey] = Array.from({ length: prepPlan.length }, () => false);
+        appState.cardioDrafts[appState.activeDayKey] = createDefaultCardioDraft();
         saveState();
         renderWorkoutTab();
         showToast('已重置当前草稿', 'warn');
@@ -2871,6 +3182,23 @@
       const prepChecks = ensurePrepDraft(dayObj.key);
       const prepDone = prepChecks.filter(Boolean).length;
 
+      const cardioDraft = ensureCardioDraft(dayObj.key);
+      let cardioRecord = null;
+      if (cardioDraft && cardioDraft.completed) {
+        const resolvedType = (cardioDraft.type === '自定义' && (cardioDraft.customType || '').trim())
+          ? cardioDraft.customType.trim()
+          : (cardioDraft.type || '爬楼机');
+        const resolvedDur = parseInt(cardioDraft.durationMin, 10) || (isLowerBodyDay(dayObj.key) ? 15 : 20);
+        const resolvedHr = String(cardioDraft.avgHr || '').trim();
+        cardioRecord = {
+          completed: true,
+          type: resolvedType,
+          durationMin: resolvedDur,
+          intensity: String(cardioDraft.intensity || '').trim(),
+          avgHr: resolvedHr ? (parseInt(resolvedHr, 10) || resolvedHr) : ''
+        };
+      }
+
       const record = {
         id: 'w_' + Date.now(),
         date: document.getElementById('workout-date').value || getTodayStr(),
@@ -2885,6 +3213,7 @@
         joints: document.getElementById('sess-joints').value || '无',
         notes: document.getElementById('sess-notes').value.trim(),
         ...(prepDone > 0 ? { prep: { done: prepDone, total: prepPlan.length } } : {}),
+        ...(cardioRecord ? { cardio: cardioRecord } : {}),
         createdAt: Date.now(),
         exercises: draft.map(ex => {
           const activeVar = getActiveVariant(ex);
@@ -2907,10 +3236,11 @@
 
       appState.workouts.unshift(record);
       appState.workouts.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-      // Reset draft checkmarks and pre-workout prep checks, keep weights for next time convenience
+      // Reset draft checkmarks, pre-workout prep, and post-workout cardio checks; keep weights for convenience
       draft.forEach(ex => ex.setsData.forEach(s => { s.done = false; }));
       appState.prepDrafts[dayObj.key] = Array.from({ length: prepPlan.length }, () => false);
       appState.prepExpanded[dayObj.key] = true;
+      appState.cardioDrafts[dayObj.key] = createDefaultCardioDraft();
       document.getElementById('sess-notes').value = '';
 
       saveState();
@@ -3254,6 +3584,13 @@
             </div>
             <button class="btn-mini" style="color:var(--rose);" onclick="deleteWorkout('${w.id}')">删除</button>
           </div>
+          ${w.cardio && w.cardio.completed ? (() => {
+            const c = w.cardio;
+            const parts = [`有氧：${escHtml(c.type || '爬楼机')}`, `${c.durationMin || 0} min`];
+            if (c.intensity) parts.push(escHtml(c.intensity));
+            if (c.avgHr) parts.push(`${escHtml(c.avgHr)} bpm`);
+            return `<div class="cardio-history-badge">🏃 ${parts.join(' · ')}</div>`;
+          })() : ''}
           ${w.notes ? `<div style="margin-top:8px;padding:8px 10px;background:#0d0d11;border-radius:8px;font-size:12px;color:var(--text-muted);">${w.notes}</div>` : ''}
           <details>
             <summary>▸ 展开动作与组数明细</summary>
@@ -3327,6 +3664,10 @@
             }
           });
           if (w.notes) md += `- 备注：${w.notes}\n`;
+          if (w.cardio && w.cardio.completed) {
+            const c = w.cardio;
+            md += `- 练后有氧：${c.type}｜${c.durationMin} min｜强度：${c.intensity || '-'}｜心率：${c.avgHr || '-'}\n`;
+          }
         });
       }
       md += `\n---\n请根据以上近 4 周实测数据，帮我评估下周期是否需要针对 1–2 个肌群微调容量或配重。`;
@@ -3406,8 +3747,16 @@
           const parsed = JSON.parse(e.target.result);
           const imported = parsed.data || parsed;
           if (!Array.isArray(imported.workouts)) throw new Error('Invalid format');
-          appState = { ...appState, ...imported };
+          appState = {
+            ...appState,
+            ...imported,
+            prepDrafts: (imported && typeof imported.prepDrafts === 'object' && imported.prepDrafts) ? imported.prepDrafts : {},
+            prepExpanded: (imported && typeof imported.prepExpanded === 'object' && imported.prepExpanded) ? imported.prepExpanded : {},
+            cardioDrafts: (imported && typeof imported.cardioDrafts === 'object' && imported.cardioDrafts) ? imported.cardioDrafts : {}
+          };
           ensureDraft(appState.activeDayKey);
+          ensurePrepDraft(appState.activeDayKey);
+          ensureCardioDraft(appState.activeDayKey);
           saveState();
           renderWorkoutTab();
           renderHistoryList();
@@ -3428,8 +3777,10 @@
         appState.drafts = {};
         appState.prepDrafts = {};
         appState.prepExpanded = {};
+        appState.cardioDrafts = {};
         ensureDraft(appState.activeDayKey);
         ensurePrepDraft(appState.activeDayKey);
+        ensureCardioDraft(appState.activeDayKey);
         saveState();
         renderWorkoutTab();
         renderHistoryList();
