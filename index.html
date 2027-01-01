@@ -400,8 +400,21 @@
     .prep-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .prep-all-btn {
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      background: rgba(6, 182, 212, 0.1);
+      color: #67e8f9;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
     .prep-progress-badge {
       display: inline-flex;
@@ -451,17 +464,27 @@
       border: 1px solid var(--border);
       background: #0d0d11;
       border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-      text-align: left;
+      overflow: hidden;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
     .prep-item.done {
       background: rgba(16, 185, 129, 0.08);
       border-color: rgba(16, 185, 129, 0.35);
+    }
+    .prep-item-row {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+    }
+    .prep-check-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 6px 10px 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
     .prep-check {
       width: 28px;
@@ -481,6 +504,19 @@
       background: var(--emerald);
       border-color: var(--emerald);
       color: #052e16;
+    }
+    .prep-item-main {
+      border: none;
+      background: transparent;
+      padding: 10px 10px 10px 4px;
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
     }
     .prep-item-content {
       min-width: 0;
@@ -503,9 +539,71 @@
       color: #a7f3d0;
     }
     .prep-item-desc {
+      display: block;
       font-size: 11px;
       color: var(--text-muted);
       line-height: 1.45;
+    }
+    .prep-detail-toggle {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      border-radius: 8px;
+      padding: 3px 7px;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+    .prep-detail-drawer {
+      display: none;
+      padding: 9px 10px 10px;
+      border-top: 1px dashed rgba(39, 39, 46, 0.9);
+      background: rgba(9, 9, 11, 0.55);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .prep-item.detail-open .prep-detail-drawer {
+      display: block;
+    }
+    .prep-detail-seg {
+      margin-bottom: 7px;
+      color: #d4d4d8;
+    }
+    .prep-detail-seg:last-child {
+      margin-bottom: 0;
+    }
+    .prep-d-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+    .prep-d-tag-pos {
+      background: rgba(6, 182, 212, 0.16);
+      color: #22d3ee;
+      border: 1px solid rgba(6, 182, 212, 0.38);
+    }
+    .prep-d-tag-step {
+      background: rgba(161, 161, 170, 0.15);
+      color: #e4e4e7;
+      border: 1px solid rgba(161, 161, 170, 0.32);
+    }
+    .prep-d-redline {
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+      border-radius: 9px;
+      padding: 6px 8px;
+      color: #fde68a;
+    }
+    .prep-d-tag-red {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.42);
     }
     .prep-footer {
       display: flex;
@@ -1860,7 +1958,8 @@
         rir: '1–2',
         length: '偏中段–缩短',
         resistance: '斜向弧线偏下降（估计）',
-        recovery: '较低–中等'
+        recovery: '较低–中等',
+        note: '推哪手、跪哪膝：右手推举用右膝跪地、左脚在前（右臀夹紧前送、左脚踩实、右前锯上托）；左手推举用左膝跪地、右脚在前（轻稳腰椎，不前顶左髋，沉左肩）。'
       },
       bss: {
         name: '手扶深蹲架保加利亚分腿蹲',
@@ -1912,7 +2011,7 @@
         recovery: '中等'
       },
       suitcaseKbWalk: {
-        name: '单手提箱走 + 右手倒立壶铃举走',
+        name: '右手倒立壶铃举走 / 右手单手提箱走（拆开单做）',
         functional: true,
         tag: '功能向',
         repMin: 25,
@@ -1923,20 +2022,20 @@
         length: '等长抗侧屈 + 肩胛上回旋',
         resistance: '恒定重力',
         recovery: '中等',
-        note: '右手倒立举壶铃强右前锯/右肩稳定，拎重抗侧屈强左腰腹与左臀中'
+        note: '拆开单做：右手倒立壶铃举走（左手空手放松，强右前锯/右肩稳定）或右手单手提箱走（左手空手，逼左腰腹与左臀中抗右倒）。'
       },
       halfKneelingChop: {
-        name: '半跪姿绳索斜向砍劈 / 提拉',
+        name: '双膝跪地绳索斜向提拉（低左→高右）',
         functional: true,
         tag: '功能向',
         repMin: 10,
         repMax: 12,
         rangeText: '10–12次/侧',
         rir: '1–2',
-        length: '对角线螺旋抗旋',
+        length: '锁骨盆中立 · 胸廓右旋',
         resistance: '相对恒定（估计）',
         recovery: '较低–中等',
-        note: '左膝跪地右脚在前，打通左髋-躯干-右肩对角线螺旋链'
+        note: '改用双膝跪地锁死骨盆中立，专练胸廓右旋（低左→高右，不扭腰代偿）。'
       },
       ribPullover: {
         name: '呼气收肋仰卧直臂拉举（Pullover）',
@@ -2036,102 +2135,155 @@
       '渐进热身': 'stage-ramp'
     };
 
-    // Universal 6-item posture reset & weak-muscle strengthening core (sandwiched between release & ramp-up)
+    // Universal 6-item posture reset & weak-muscle strengthening core (V2.2 verified 3-part details)
     const PREP_CORE_6 = [
       {
         stage: '神经呼吸',
         title: 'VOR 固视转头 + 偏左婴儿式',
-        desc: '微收下巴、舌贴上颚、眼盯拇指左右慢转各 6–8 次，沉左肩；再做偏左婴儿式（双手略向左前跨拉松右背阔，深呼撑开后背 4–5 次）'
+        desc: 'VOR 左右各 6–8 次 + 偏左婴儿式 4–5 次深呼吸（约 90 秒）',
+        pos: '站/坐姿单手将拇指举在「眉心正前方」，微收下巴、舌轻贴上颚不咬牙；婴儿式双膝微开跪坐、臀坐脚跟。',
+        steps: '① VOR：双眼盯死拇指不动，头部极慢左右转各 6–8 次，全程沉左肩；② 偏左婴儿式：双手前伸后「向左前方跨移 30–45°」，低头慢呼气、鼻深吸把气顶进后背与右后肋 4–5 次。',
+        redline: 'VOR 严禁跟着耸左肩或眼球飘移；婴儿式不趴超 1 分钟防犯困，重点是吸气把后背撑鼓。'
       },
       {
         stage: '神经呼吸',
         title: '升级版 90/90 踩墙盆底吹气球',
-        desc: '2组×4–5呼吸：两膝 60–70% 等长夹砖 5 秒 + 左脚跟拉墙 + 吐气收左肋末轻提盆底，不鼓腮不耸左肩'
+        desc: '2 组 × 4–5 呼吸｜夹砖 60–70% + 左脚跟拉墙 + 收左肋轻提盆底',
+        pos: '仰卧屈髋屈膝 90° 全脚掌踩墙，两膝夹瑜伽砖，舌贴上颚，一手放左肋下缘或手持气球。',
+        steps: '两膝 60–70% 力度等长夹砖 5 秒 + 左脚跟轻向下拉墙（左大腿后侧发紧）；慢吐气 6–8 秒把外翻左肋拉平贴回（胸廓保持正中不左拧），呼气末轻提盆底停 2–3 秒；锁住左肋鼻吸 4 秒撑开后背。',
+        redline: '发力感在左大腿后侧、内侧与左下腹。红线：不鼓腮帮、不耸左肩、腰不悬空反弓、胸廓绝不借机向左拧。'
       },
       {
         stage: '下肢加强',
         title: '内踝夹球提踵 + 左腿闭眼站',
-        desc: '内踝夹球提踵 2×10–12（大脚趾球垂直顶起）+ 左腿闭眼单腿站 15–20 秒'
+        desc: '夹球提踵 2×10–12 + 左腿闭眼单腿站 15–20 秒（各 2 组）',
+        pos: '光脚或薄袜站立（手轻扶墙），双内踝夹网球/软球；单腿站时左脚大脚趾球、小脚趾球、足跟三点踩实。',
+        steps: '① 夹球提踵：全程夹稳球不掉，用大脚趾球与二脚趾根部垂直顶起脚跟，顶停 1 秒、离心慢放 2 秒，做 2×10–12；② 左腿闭眼站：左膝微屈不锁死，抬右腿闭眼稳站 15–20 秒。',
+        redline: '5 根脚趾平放不抠地、脚踝绝不向外撇（重心不滚向小脚趾）；闭眼站若大脚趾球翘起则睁眼踩实重来。'
       },
       {
         stage: '下肢加强',
         title: '错步重心左移',
-        desc: '2×8/左、1×8/右：用左大脚趾球踩穿地板，右手前伸坐向左髋'
+        desc: '2×8/左、1×8/右｜左大脚趾球踩穿地板，双手对称扶墙/架坐向左髋（禁右手前伸）',
+        pos: '左脚前、右脚后错半步（右脚跟轻抬辅助，80% 以上重心压左脚），「双手对称轻扶前方墙/深蹲架」（或左手微微前伸），严禁右手前伸。',
+        steps: '呼气收平左肋，左大脚趾球压穿地板不离地，屈左髋屈左膝将骨盆向「左后上方」坐进左髋，停 1 秒后蹬地站起；左前做 2 组，最后换右前做 1 组平衡。',
+        redline: '发力感在左臀外后侧与左内收肌。红线：严禁右手前伸（防加重胸廓左旋）；若左腹股沟正前方深处出现夹痛/骨碰骨卡顿，立刻微调左脚站角或减小幅度，绝不硬压。'
       },
       {
         stage: '上肢加强',
         title: '左侧卧胸椎右开 + 轻阻力抗旋推（Pallof）',
-        desc: '左侧卧夹砖胸椎右开 6–8 次 + 轻阻力抗旋推（Pallof）1–2×8/侧'
+        desc: '左侧卧夹砖右开 6–8 次 + Pallof 1–2×8/侧（先左侧锚点，再右侧平衡）',
+        pos: '① 左侧卧屈髋屈膝 90° 两膝死死夹砖锁骨盆，双臂前伸合掌；② Pallof 身体侧对绳索（胸口高度），双脚平行与肩同宽、脚尖正朝推出方向、微屈膝左右 50/50 承重，第一侧必须让「锚点在你的左侧」。',
+        steps: '① 胸椎右开：吐气右臂带目光画弧向右后打开停 2 秒，吸气合回 6–8 次；② Pallof：呼气收平左肋，双手沿胸骨中线笔直前推停 1–2 秒对抗身体被向左拉拧，慢收回，做完左侧锚点再换右侧等量平衡。',
+        redline: '胸椎右开时双膝与砖块绝不离地；Pallof 左侧锚点时刻意将「左脚大脚趾球踩实地板」防脚踝外翻、臀不向右顶、左肩不耸起。'
       },
       {
         stage: '上肢加强',
         title: '弹力带靠墙上滑 + Y-W 沉肩拉',
-        desc: '手腕套轻弹力带靠墙泡沫轴上滑 2×8–10（把泡沫轴压进墙里向上推，右臂多推、左肩松沉）+ 弹力带 Y-W 沉肩拉 2×8–10'
+        desc: '靠墙上滑 2×8–10 + 弹力带 Y-W 沉肩拉 2×8–10（RIR 2–3，绝不做到酸胀）',
+        pos: '① 面墙一脚距站立，手腕套轻弹力带微外撑，小臂垂直将泡沫轴横压墙面；② 站姿抓轻弹力带举成 Y 字，先收平肋骨、沉左肩。',
+        steps: '① 靠墙上滑：呼气收左肋，把泡沫轴压进墙沿墙向上推滑至顶微停慢回，重点给「右臂多一分推墙上够感」（右前锯）、左肩全程松沉；② Y-W 拉：吐气屈肘斜下拉成 W，双肩胛向中下背收紧压低停 1 秒慢回 Y。',
+        redline: '靠墙上滑绝不塌腰顶肋骨凑高度；Y-W 拉动若左颈/左上斜方抢活发紧，立刻换更轻弹力带。'
       }
     ];
 
+    const PREP_RELEASE_UPPER = {
+      stage: '松解',
+      title: '右胸小肌 & 左上斜方轻松解',
+      desc: '30–45 秒/处｜解久坐与日常代偿紧张，防右肩前扣下坠与左肩耸起',
+      pos: '面墙将筋膜球压在右锁骨下方偏外凹陷处（右胸小肌）；站/坐姿准备松解左肩颈。',
+      steps: '右胸小肌找酸紧点慢压配合深呼气 30–45 秒；右手轻压左上斜方，慢吐气主动沉左肩并把头微向右前倾放松 30 秒。',
+      redline: '压胸小肌避开锁骨骨头与腋下神经丛（手臂发麻立刻挪位）；松完感觉左肩自然下坠、右肩更易后展。'
+    };
+
+    const PREP_RELEASE_CALF = {
+      stage: '松解',
+      title: '小腿三头肌 & 足底筋膜滚压',
+      desc: '30–45 秒/处｜解前日提踵残留紧张，释放深蹲踝背屈空间',
+      pos: '坐地将小腿后侧搭在泡沫轴上（可叠另一条腿微加压）；足底站立或坐姿踩住网球/筋膜球。',
+      steps: '沿跟腱上方至小腿肚缓慢前后滚动，酸紧痛点停 10–15 秒配合慢呼气；再踩压足弓与前脚掌各 30–45 秒。',
+      redline: '酸痛控制在 4–5/10 分（呼吸平稳）即可，绝不龇牙咧嘴硬压或滚压膝窝后方。'
+    };
+
+    const PREP_RELEASE_LAT_PEC_TRAP = {
+      stage: '松解',
+      title: '右背阔/胸小肌 & 左上斜方松解',
+      desc: '30–45 秒/处｜解推拉/久坐紧张，防背杠卡肩、右肩下坠与左肩耸起',
+      pos: '侧躺将泡沫轴压在右侧腋窝后下方（右背阔）；面墙将球压在右锁骨下方偏外凹陷处（右胸小肌）；站/坐姿松解左肩颈。',
+      steps: '右背阔与右胸小肌找痛点慢滚配合深呼气 30–45 秒；右手轻压左上斜方，慢吐气主动沉左肩并把头微向右前倾放松 30 秒。',
+      redline: '压胸小肌避开锁骨骨头与腋下神经丛（手臂发麻立刻挪位）；松完感觉左肩自然下坠、右肩更易后展。'
+    };
+
+    const PREP_WARMUP_LATERAL = {
+      stage: '渐进热身',
+      title: '首动作唤醒（侧平举）',
+      desc: '极轻配重 1 组 × 10–12 次找沉左肩轨迹、不耸肩，做完直接进侧平举正式组（卧推与拉类渐进热身已移至对应动作卡片内）',
+      pos: '站在龙门架或器械旁，选极轻配重（约正式重量 40%–50%），微收下巴、吐气收平左肋、沉稳左肩。',
+      steps: '匀速完成 1 组 × 10–12 次侧平举，感受三角肌中束顺畅启动后立刻进入第 1 动作正式组；不提前热卧推，避免做完侧平举后卧推手感变冷。',
+      redline: '宁可抬低 2cm 绝不耸左肩代偿；本唤醒组严格不计入正式工作组。'
+    };
+
+    const PREP_WARMUP_BENCH = {
+      stage: '渐进热身',
+      title: '首动作唤醒（平板杠铃卧推）',
+      desc: '20kg×8 → 30kg×5 → 40kg×2–3（组间 45–60s，压实大鱼际、沉左肩、收平左肋；拉类渐进热身已移至下拉卡片内）',
+      pos: '仰卧卧推凳，双脚平踩实地面，肩胛后缩下沉贴稳凳面，双手握杠压实大鱼际、沉左肩不耸。',
+      steps: '按 20kg×8 → 30kg×5 → 40kg×2–3 渐进递增，组间休 45–60 秒，每次下放控制轨迹、推起果断但不力竭。',
+      redline: '绝不挺腰翻左肋或右肩前扣抢力；拉类热身留到下拉卡片前再做，避免提前疲劳。'
+    };
+
+    const PREP_WARMUP_LOWER = {
+      stage: '渐进热身',
+      title: '下肢神经唤醒组',
+      desc: '深蹲 20×8 / 30×5 / 37.5–40×2 + 直腿硬拉 40×5 / 52.5×2（平底硬底鞋/防滑袜）',
+      pos: '穿平底硬底鞋或防滑袜，站距与脚尖外展自然舒适，左脚大脚趾球主动踩实地面、微收左肋。',
+      steps: '先做深蹲空杆 20kg×8 → 30kg×5 → 37.5–40kg×2（组间 60s），再在直腿硬拉前做 40kg×5 → 52.5kg×2 找髋铰链发力。',
+      redline: '深蹲觉察左右臀均等蹬地不右偏；若腹股沟前侧出现卡痛立刻微调站距与脚尖角度，绝不硬压。'
+    };
+
     const PREP_UPPER_LATERAL_FIRST = [
-      {
-        stage: '松解',
-        title: '左上斜方 & 右胸小肌轻松解',
-        desc: '30 秒/处：轻压左上斜方/肩颈与右胸小肌，配合慢呼气撤掉日常紧绷'
-      },
+      PREP_RELEASE_UPPER,
       ...PREP_CORE_6,
-      {
-        stage: '渐进热身',
-        title: '首动作唤醒（侧平举）',
-        desc: '极轻配重 1 组 × 10–12 次找沉左肩轨迹、不耸肩，做完直接进侧平举正式组（卧推与拉类渐进热身已移至各自动作卡片内）'
-      }
+      PREP_WARMUP_LATERAL
     ];
 
     const PREP_UPPER_BENCH_FIRST = [
-      {
-        stage: '松解',
-        title: '左上斜方 & 右胸小肌轻松解',
-        desc: '30 秒/处：轻压左上斜方/肩颈与右胸小肌，配合慢呼气撤掉日常紧绷'
-      },
+      PREP_RELEASE_UPPER,
       ...PREP_CORE_6,
-      {
-        stage: '渐进热身',
-        title: '首动作唤醒（平板杠铃卧推）',
-        desc: '20kg×8 → 30kg×5 → 40kg×2–3（组间 45–60s，压实大鱼际、沉左肩、收平左肋；拉类渐进热身已移至下拉卡片内）'
-      }
+      PREP_WARMUP_BENCH
     ];
 
     const PREP_LOWER_AFTER_UPPER = [
-      {
-        stage: '松解',
-        title: '小腿三头肌 & 足底筋膜滚压',
-        desc: '30–45 秒/处：滚压小腿与足底，解周六残留紧张、释放深蹲踝背屈空间'
-      },
-      {
-        stage: '松解',
-        title: '右背阔/胸小肌 & 左上斜方松解',
-        desc: '30–45 秒/处：解周六残留紧张，防背杠卡肩、右肩下坠与左肩耸起'
-      },
+      PREP_RELEASE_CALF,
+      PREP_RELEASE_LAT_PEC_TRAP,
       ...PREP_CORE_6,
-      {
-        stage: '渐进热身',
-        title: '下肢神经唤醒组',
-        desc: '深蹲 20×8 / 30×5 / 37.5–40×2 + 直腿硬拉 40×5 / 52.5×2（平底硬底鞋/防滑袜）'
-      }
+      PREP_WARMUP_LOWER
     ];
 
     const PREP_PM_REBOOT = [
       {
         stage: '神经呼吸',
         title: '1 组 90/90 盆底吹气球',
-        desc: '4–5 呼吸：收左肋、撤掉上午场残留张力（不鼓腮不耸左肩）'
+        desc: '4–5 呼吸：收左肋、撤掉上午场残留张力（不鼓腮不耸左肩）',
+        pos: '仰卧屈髋屈膝 90° 全脚掌踩墙，两膝夹砖，舌轻贴上颚不咬牙。',
+        steps: '两膝轻夹砖 60% + 左脚跟拉墙，慢吐气 6–8 秒拉平左肋并在呼气末轻提盆底，鼻吸撑开后背，共 4–5 次深呼吸。',
+        redline: '不鼓腮、不耸左肩、胸廓保持正中不左拧，快速把神经切换回中立位。'
       },
       {
         stage: '肩胛唤醒',
         title: '弹力带沉左肩/外旋唤醒',
-        desc: '1×10 次：确认左肩不耸、右肩坐稳'
+        desc: '1×10 次：确认左肩不耸、右肩坐稳',
+        pos: '站姿双手抓轻弹力带于胸前或屈肘贴肋，微收下巴、吐气收平左肋。',
+        steps: '缓慢外旋拉展弹力带 1 组 × 10 次，停顿 1 秒感受右侧肩胛外旋坐稳与左下斜方轻压下沉。',
+        redline: '全程做到轻松发热即可（RIR 3+），绝不做到肩袖酸胀影响下午肩臂正式组。'
       },
       {
         stage: '渐进热身',
         title: '首个肩部动作极轻配重找轨道',
-        desc: '1 组×10 次找轨道（提示：尽量 18:00 前结束保护夜间睡眠）'
+        desc: '1 组×10 次找轨道（提示：尽量 18:00 前结束保护夜间睡眠）',
+        pos: '就位于下午场第 1 个肩部动作器械/绳索前，挂约正式重量 40%–50% 极轻配重。',
+        steps: '控制节奏完成 1 组 × 10 次找顺肩部发力轨迹，完成后直接进入正式组。',
+        redline: '左肩全程下沉绝不耸起；下午场尽量在 18:00 前收工，保护晚间深度睡眠与恢复。'
       }
     ];
 
@@ -2148,14 +2300,13 @@
         {
           stage: '松解',
           title: '腿日后髋腿轻松解',
-          desc: '30–45 秒/侧：左侧髋屈肌/髂腰肌 + 臀腿与小腿轻滚，释放下肢骨盆牵拉'
+          desc: '30–45 秒/侧｜左侧髋屈肌/髂腰肌 + 臀腿与小腿轻滚，释放下肢骨盆牵拉',
+          pos: '俯卧或侧卧用泡沫轴/筋膜球轻压左侧髋前外侧、臀外侧与小腿后侧。',
+          steps: '每处缓慢滚压 30–45 秒，酸紧点停 10 秒配合慢吐气，释放前一日腿日残留的骨盆牵拉。',
+          redline: '酸痛控制在 4–5/10 即可，避开髋前腹股沟深处神经血管与膝窝后方。'
         },
         ...PREP_CORE_6,
-        {
-          stage: '渐进热身',
-          title: '首动作唤醒（侧平举）',
-          desc: '极轻配重 1 组 × 10–12 次找沉左肩轨迹、不耸肩，做完直接进侧平举正式组（卧推与拉类渐进热身已移至各自动作卡片内）'
-        }
+        PREP_WARMUP_LATERAL
       ],
       H2_UA: PREP_UPPER_BENCH_FIRST,
       H2_LA: PREP_LOWER_AFTER_UPPER,
@@ -2163,13 +2314,19 @@
         {
           stage: '松解',
           title: '局部按需轻松解',
-          desc: '30 秒/处：按当天紧绷轻压左髋屈肌、右胸小肌或左上斜方'
+          desc: '30 秒/处｜按当天紧绷轻压左髋屈肌、右胸小肌或左上斜方',
+          pos: '针对休一天后仍有紧绷的局部（左髋前侧、右锁骨下胸小肌或左上斜方）摆好球/手压位。',
+          steps: '每处轻压并配合 3–4 次慢呼气放松 30 秒，撤掉局部残留紧张后进入核心复位。',
+          redline: '有紧绷再松、不紧可快速略过，避开锁骨骨头与腋下神经丛。'
         },
         ...PREP_CORE_6,
         {
           stage: '渐进热身',
           title: '首动作唤醒（上斜推胸）',
-          desc: '上斜固定器械推胸 50%–75% 轻重递增 2 组（每组 5–6 次，压实大鱼际、沉左肩；拉类渐进热身已移至下拉卡片内）'
+          desc: '上斜固定器械推胸 50%–75% 轻重递增 2 组（每组 5–6 次，压实大鱼际、沉左肩；拉类渐进热身已移至下拉卡片内）',
+          pos: '调好上斜推胸座椅高度使手柄对准胸中下缘，双脚踩实、肩胛后缩下沉贴稳靠背。',
+          steps: '分别用约 50% 与 75% 正式重量各做 1 组 × 5–6 次（休 45–60s），顺畅推起后直接进正式组。',
+          redline: '推起时不耸左肩、右肩不离靠背前扣；本唤醒组不计入正式工作组。'
         }
       ],
       H2_LB: PREP_LOWER_AFTER_UPPER
@@ -2185,7 +2342,7 @@
       }
       const firstPullIdx = draft.findIndex(item => /高位下拉|绳索下拉|宽握划船/.test(item.name || ''));
       if (firstPullIdx === exIdx) {
-        return '渐进唤醒（不计组）：正式重量 60% × 6–8（1 组）｜先沉左肩再启动，找顺拉动轨迹';
+        return '渐进唤醒（不计组）：正式重量 60% × 6–8（1 组）｜先沉左肩再启动拉动，找顺背阔轨迹';
       }
       return '';
     }
@@ -2206,7 +2363,7 @@
       const name = (activeVar && activeVar.name) || ex.name || '';
       const muscle = ex.muscle || '';
       if (muscle === '小腿' || /提踵/.test(name)) return ANTI_REBOUND_CUES.calf;
-      if (muscle === '腹肌' || /卷腹|举腿|健腹轮|农夫行走|提箱走|砍劈/.test(name)) return ANTI_REBOUND_CUES.core;
+      if (muscle === '腹肌' || /卷腹|举腿|健腹轮|农夫行走|提箱走|壶铃举走|斜向提拉|砍劈/.test(name)) return ANTI_REBOUND_CUES.core;
       if (/深蹲|硬拉|腿屈伸|腿弯举|臀推|髋外展|髋内收|分腿蹲|RDL|倒蹬|腿举/.test(name) || ['股四头肌', '腘绳肌', '臀大肌', '臀中/小肌', '大腿内收肌'].includes(muscle)) {
         return ANTI_REBOUND_CUES.lower;
       }
@@ -2229,7 +2386,7 @@
       '椭圆机': '如 阻力 5',
       '自定义': '如 配速 / 档位'
     };
-    const CARDIO_STAIRMASTER_TIP = '体态要点：全脚掌踩实踏板（左大脚趾球主动发力）、身体微前倾不塌腰；手指轻搭扶手绝不双手死撑耸左肩挂着走；尽量闭嘴鼻呼吸。';
+    const CARDIO_STAIRMASTER_TIP = '爬楼机防代偿：全脚掌踩实踏板（左大脚趾球主动蹬踏）、身体微前倾不塌腰；手指轻搭扶手绝不双手死撑耸左肩挂着走；尽量闭嘴鼻呼吸。';
 
     function isLowerBodyDay(dayKey) {
       return ['REG_D2', 'SPLIT2_D2_AM', 'H1_D2', 'H2_LA', 'H2_LB'].includes(dayKey);
@@ -2895,6 +3052,14 @@
       showToast(appState.hipPatchEnabled ? '已开启体态髋部补丁（总容量 50 组）' : '已关闭体态髋部补丁（总容量 46 组）', 'success');
     }
 
+    // Transient UI-only expand state for prep item detail drawers (default all collapsed)
+    const prepDetailsOpen = {};
+
+    function getPrepDetailSet(dayKey) {
+      if (!prepDetailsOpen[dayKey]) prepDetailsOpen[dayKey] = {};
+      return prepDetailsOpen[dayKey];
+    }
+
     function renderPrepCard(dayKey) {
       const wrap = document.getElementById('prep-card-container');
       if (!wrap) return;
@@ -2904,10 +3069,12 @@
         return;
       }
       const checks = ensurePrepDraft(dayKey);
+      const detailMap = getPrepDetailSet(dayKey);
       const doneCount = checks.filter(Boolean).length;
       const totalCount = plan.length;
       const isReady = doneCount === totalCount && totalCount > 0;
       const isOpen = appState.prepExpanded[dayKey] !== false;
+      const allDetailsOpen = totalCount > 0 && plan.every((_, idx) => !!detailMap[idx]);
       const isPmReboot = dayKey === 'SPLIT2_D1_PM' || dayKey === 'SPLIT2_D2_PM';
       const cardTitle = isPmReboot ? '下午场｜3分钟快速重启' : '练前准备｜松解·复位·加强·热身';
       const cardSub = isPmReboot
@@ -2916,7 +3083,7 @@
 
       wrap.innerHTML = `
         <div class="prep-card ${isOpen ? 'open' : ''} ${isReady ? 'ready' : ''}" id="prep-card">
-          <button type="button" class="prep-header" id="prep-toggle-btn" onclick="togglePrepCard()" aria-expanded="${isOpen ? 'true' : 'false'}">
+          <div class="prep-header" id="prep-toggle-btn" role="button" tabindex="0" onclick="togglePrepCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePrepCard();}" aria-expanded="${isOpen ? 'true' : 'false'}">
             <div class="prep-title-wrap">
               <div class="prep-title">
                 <span>${cardTitle}</span>
@@ -2924,28 +3091,42 @@
               <div class="prep-sub">${cardSub}</div>
             </div>
             <div class="prep-right">
+              <button type="button" class="prep-all-btn" id="prep-all-details-btn" onclick="toggleAllPrepDetails(event)">${allDetailsOpen ? '收起详解' : '展开详解'}</button>
               <span class="prep-progress-badge ${isReady ? 'ready' : ''}" id="prep-progress-badge">${isReady ? '体态已就绪 · 开始正式训练' : `${doneCount}/${totalCount}`}</span>
               <svg class="prep-chevron" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </div>
-          </button>
+          </div>
           <div class="prep-body" id="prep-body">
             <div class="prep-list">
               ${plan.map((item, idx) => {
                 const checked = !!checks[idx];
+                const dOpen = !!detailMap[idx];
                 const stageCls = PREP_STAGE_CLASS[item.stage] || 'badge-p2';
                 return `
-                  <button type="button" class="prep-item ${checked ? 'done' : ''}" onclick="togglePrepItem(${idx})">
-                    <span class="prep-check" aria-hidden="true">
-                      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                    </span>
-                    <span class="prep-item-content">
-                      <span class="prep-item-head">
-                        <span class="badge ${stageCls}">${item.stage}</span>
-                        <span class="prep-item-name">${item.title}</span>
-                      </span>
-                      <span class="prep-item-desc">${item.desc}</span>
-                    </span>
-                  </button>
+                  <div class="prep-item ${checked ? 'done' : ''} ${dOpen ? 'detail-open' : ''}" data-prep-idx="${idx}">
+                    <div class="prep-item-row">
+                      <button type="button" class="prep-check-btn" onclick="togglePrepItem(${idx})" aria-pressed="${checked ? 'true' : 'false'}" aria-label="勾选 ${escHtml(item.title)}">
+                        <span class="prep-check" aria-hidden="true">
+                          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                      </button>
+                      <button type="button" class="prep-item-main" onclick="togglePrepDetail(${idx})" aria-expanded="${dOpen ? 'true' : 'false'}">
+                        <span class="prep-item-content">
+                          <span class="prep-item-head">
+                            <span class="badge ${stageCls}">${item.stage}</span>
+                            <span class="prep-item-name">${item.title}</span>
+                          </span>
+                          <span class="prep-item-desc">${item.desc}</span>
+                        </span>
+                        <span class="prep-detail-toggle">${dOpen ? '收起 ▴' : '详解 ▾'}</span>
+                      </button>
+                    </div>
+                    <div class="prep-detail-drawer">
+                      <div class="prep-detail-seg"><span class="prep-d-tag prep-d-tag-pos">摆位</span>${item.pos || ''}</div>
+                      <div class="prep-detail-seg"><span class="prep-d-tag prep-d-tag-step">步骤</span>${item.steps || ''}</div>
+                      <div class="prep-detail-seg prep-d-redline"><span class="prep-d-tag prep-d-tag-red">体感/红线</span>${item.redline || ''}</div>
+                    </div>
+                  </div>
                 `;
               }).join('')}
             </div>
@@ -2959,6 +3140,28 @@
           </div>
         </div>
       `;
+    }
+
+    function togglePrepDetail(idx) {
+      const dayKey = appState.activeDayKey;
+      const detailMap = getPrepDetailSet(dayKey);
+      detailMap[idx] = !detailMap[idx];
+      renderPrepCard(dayKey);
+    }
+
+    function toggleAllPrepDetails(ev) {
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+      const dayKey = appState.activeDayKey;
+      const plan = PREP_PLANS[dayKey] || [];
+      const detailMap = getPrepDetailSet(dayKey);
+      const allOpen = plan.length > 0 && plan.every((_, idx) => !!detailMap[idx]);
+      const nextState = !allOpen;
+      plan.forEach((_, idx) => { detailMap[idx] = nextState; });
+      if (nextState && appState.prepExpanded[dayKey] === false) {
+        appState.prepExpanded[dayKey] = true;
+        saveState();
+      }
+      renderPrepCard(dayKey);
     }
 
     function renderAntiReboundBar() {
